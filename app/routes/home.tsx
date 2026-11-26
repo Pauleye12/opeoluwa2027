@@ -1,13 +1,32 @@
+import { useState } from "react";
 import type { Route } from "./+types/home";
-import { Welcome } from "../welcome/welcome";
+import { InvitationOpening } from "~/components/InvitationOpening";
+import { RSVPPage } from "~/components/RSVPPage";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "New React Router App" },
-    { name: "description", content: "Welcome to React Router!" },
+    { title: "Opeoluwa & Obademilade — Ope 2027" },
+    {
+      name: "description",
+      content: "Together with their families, Opeoluwa & Obademilade invite you.",
+    },
   ];
 }
 
 export default function Home() {
-  return <Welcome />;
+  const [replayKey, setReplayKey] = useState(0);
+
+  const handleReplay = () => {
+    setReplayKey((k) => k + 1);
+  };
+
+  return (
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#405746]">
+      {/* RSVP Page Content revealed after opening */}
+      <RSVPPage onReplayOpening={handleReplay} />
+
+      {/* Side-Sliding Invitation Flap Opening */}
+      <InvitationOpening key={replayKey} />
+    </div>
+  );
 }
