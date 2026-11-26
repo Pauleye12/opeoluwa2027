@@ -1389,27 +1389,28 @@ export default function Admin() {
             />
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-medium text-[#55514B]">
-                Day Invited For *
-              </label>
-              <select
-                value={guestForm.day_invited}
-                onChange={(e) =>
-                  setGuestForm({
-                    ...guestForm,
-                    day_invited: e.target.value as DayInvited,
-                  })
-                }
-                className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
-              >
-                <option value="Day 1">Day 1</option>
-                <option value="Day 2">Day 2</option>
-                <option value="Both">Both</option>
-              </select>
-            </div>
+          <div>
+            <label className="block text-xs font-medium text-[#55514B]">
+              Day Invited For *
+            </label>
+            <select
+              value={guestForm.day_invited}
+              onChange={(e) =>
+                setGuestForm({
+                  ...guestForm,
+                  day_invited: e.target.value as DayInvited,
+                })
+              }
+              className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
+            >
+              <option value="Day 1">Day 1</option>
+              <option value="Day 2">Day 2</option>
+              <option value="Both">Both</option>
+            </select>
+          </div>
 
+          {/*
+          <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-medium text-[#55514B]">
                 RSVP Status
@@ -1490,6 +1491,7 @@ export default function Admin() {
               />
             </div>
           </div>
+          */}
 
           <div className="flex justify-end gap-2 pt-2">
             <button
