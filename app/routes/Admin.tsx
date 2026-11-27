@@ -5,6 +5,7 @@ import {
   Ban,
   CalendarDays,
   CheckCircle2,
+  ChevronDown,
   CreditCard,
   Edit3,
   LayoutDashboard,
@@ -45,7 +46,13 @@ export function meta({}: Route.MetaArgs) {
   return [{ title: "Admin Dashboard — Ope 2027" }];
 }
 
-type AdminTab = "overview" | "guests" | "cards" | "checkin" | "ushers" | "settings";
+type AdminTab =
+  | "overview"
+  | "guests"
+  | "cards"
+  | "checkin"
+  | "ushers"
+  | "settings";
 
 interface GuestFormState {
   id?: string;
@@ -83,9 +90,10 @@ export default function Admin() {
   const [staffList, setStaffList] = useState<StaffProfile[]>([]);
   const [settings, setSettings] = useState<SystemSettings | null>(null);
   const [dataLoading, setDataLoading] = useState(false);
-  const [bannerMsg, setBannerMsg] = useState<{ type: "ok" | "err"; text: string } | null>(
-    null
-  );
+  const [bannerMsg, setBannerMsg] = useState<{
+    type: "ok" | "err";
+    text: string;
+  } | null>(null);
 
   // Guest search & filters
   const [guestSearch, setGuestSearch] = useState("");
@@ -99,7 +107,7 @@ export default function Admin() {
 
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [csvText, setCsvText] = useState(
-    "full_name,day_invited,rsvp_status,table_assignment,party_size,email,phone\nAdaeze Okafor,Both,confirmed,VIP 1,2,adaeze@example.com,+2348012345678\nTunde Bakare,Day 1,pending,Table 4,1,,"
+    "full_name,day_invited,rsvp_status,table_assignment,party_size,email,phone\nAdaeze Okafor,Both,confirmed,VIP 1,2,adaeze@example.com,+2348012345678\nTunde Bakare,Day 1,pending,Table 4,1,,",
   );
   const [importingCsv, setImportingCsv] = useState(false);
 
@@ -195,27 +203,36 @@ export default function Admin() {
 
   const stats = useMemo(() => {
     const totalGuests = guests.length;
-    const totalHeadcount = guests.reduce((sum, g) => sum + (g.party_size || 1), 0);
-    const confirmedRsvps = guests.filter((g) => g.rsvp_status === "confirmed").length;
-    const pendingRsvps = guests.filter((g) => g.rsvp_status === "pending").length;
-    const declinedRsvps = guests.filter((g) => g.rsvp_status === "declined").length;
+    const totalHeadcount = guests.reduce(
+      (sum, g) => sum + (g.party_size || 1),
+      0,
+    );
+    const confirmedRsvps = guests.filter(
+      (g) => g.rsvp_status === "confirmed",
+    ).length;
+    const pendingRsvps = guests.filter(
+      (g) => g.rsvp_status === "pending",
+    ).length;
+    const declinedRsvps = guests.filter(
+      (g) => g.rsvp_status === "declined",
+    ).length;
 
     const day1Invited = guests.filter(
-      (g) => g.day_invited === "Day 1" || g.day_invited === "Both"
+      (g) => g.day_invited === "Day 1" || g.day_invited === "Both",
     ).length;
     const day2Invited = guests.filter(
-      (g) => g.day_invited === "Day 2" || g.day_invited === "Both"
+      (g) => g.day_invited === "Day 2" || g.day_invited === "Both",
     ).length;
 
     const day1CheckedIn = guests.filter((g) =>
-      g.check_ins?.some((c) => c.event_day === "Day 1")
+      g.check_ins?.some((c) => c.event_day === "Day 1"),
     ).length;
     const day2CheckedIn = guests.filter((g) =>
-      g.check_ins?.some((c) => c.event_day === "Day 2")
+      g.check_ins?.some((c) => c.event_day === "Day 2"),
     ).length;
 
     const activeCards = guests.filter((g) =>
-      g.access_cards?.some((c) => c.status === "active")
+      g.access_cards?.some((c) => c.status === "active"),
     ).length;
 
     return {
@@ -259,7 +276,8 @@ export default function Admin() {
     }
     return list.sort(
       (a, b) =>
-        new Date(b.card.issued_at).getTime() - new Date(a.card.issued_at).getTime()
+        new Date(b.card.issued_at).getTime() -
+        new Date(a.card.issued_at).getTime(),
     );
   }, [guests]);
 
@@ -287,7 +305,8 @@ export default function Admin() {
       }
     }
     return list.sort(
-      (a, b) => new Date(b.checkedInAt).getTime() - new Date(a.checkedInAt).getTime()
+      (a, b) =>
+        new Date(b.checkedInAt).getTime() - new Date(a.checkedInAt).getTime(),
     );
   }, [guests]);
 
@@ -359,14 +378,20 @@ export default function Admin() {
       setGuestModalOpen(false);
       await loadAllData();
     } catch (err) {
-      notify("err", err instanceof Error ? err.message : "Failed to save guest.");
+      notify(
+        "err",
+        err instanceof Error ? err.message : "Failed to save guest.",
+      );
     } finally {
       setSavingGuest(false);
     }
   };
 
   const handleDeleteGuest = async (guest: GuestWithRelations) => {
-    if (!window.confirm(`Delete ${guest.full_name} and all their access cards?`)) return;
+    if (
+      !window.confirm(`Delete ${guest.full_name} and all their access cards?`)
+    )
+      return;
     const { error } = await supabase.from("guests").delete().eq("id", guest.id);
     if (error) {
       notify("err", error.message);
@@ -386,7 +411,7 @@ export default function Admin() {
       return;
     }
     setGuests((prev) =>
-      prev.map((g) => (g.id === guestId ? { ...g, rsvp_status: status } : g))
+      prev.map((g) => (g.id === guestId ? { ...g, rsvp_status: status } : g)),
     );
   };
 
@@ -421,12 +446,14 @@ export default function Admin() {
           rawDay === "day 1" || rawDay === "day1" || rawDay === "1"
             ? "Day 1"
             : rawDay === "day 2" || rawDay === "day2" || rawDay === "2"
-            ? "Day 2"
-            : "Both";
+              ? "Day 2"
+              : "Both";
 
         const rawRsvp = (row.rsvp_status || "pending").toLowerCase();
         const rsvpStatus: RsvpStatus =
-          rawRsvp === "confirmed" || rawRsvp === "declined" ? rawRsvp : "pending";
+          rawRsvp === "confirmed" || rawRsvp === "declined"
+            ? rawRsvp
+            : "pending";
 
         const { error } = await supabase.rpc("create_guest_with_card", {
           p_full_name: fullName,
@@ -465,7 +492,11 @@ export default function Admin() {
   };
 
   const handleRevokeCard = async (cardId: string) => {
-    if (!window.confirm("Revoke this access card? The guest will not be able to check in with it."))
+    if (
+      !window.confirm(
+        "Revoke this access card? The guest will not be able to check in with it.",
+      )
+    )
       return;
     const { error } = await supabase.rpc("revoke_access_card", {
       p_card_id: cardId,
@@ -484,23 +515,27 @@ export default function Admin() {
     setCreatingUsher(true);
     try {
       const ephemeral = createEphemeralClient();
-      const { data: signUpData, error: signUpError } = await ephemeral.auth.signUp({
-        email: usherForm.email.trim(),
-        password: usherForm.password,
-      });
+      const { data: signUpData, error: signUpError } =
+        await ephemeral.auth.signUp({
+          email: usherForm.email.trim(),
+          password: usherForm.password,
+        });
 
       if (signUpError) throw signUpError;
       if (!signUpData.user) {
         throw new Error("User account was not returned by Supabase Auth.");
       }
 
-      const { error: rpcError } = await supabase.rpc("provision_usher_profile", {
-        p_user_id: signUpData.user.id,
-        p_email: usherForm.email.trim(),
-        p_full_name: usherForm.full_name.trim(),
-        p_assigned_gate: usherForm.assigned_gate.trim() || null,
-        p_can_view_activity: usherForm.can_view_activity,
-      });
+      const { error: rpcError } = await supabase.rpc(
+        "provision_usher_profile",
+        {
+          p_user_id: signUpData.user.id,
+          p_email: usherForm.email.trim(),
+          p_full_name: usherForm.full_name.trim(),
+          p_assigned_gate: usherForm.assigned_gate.trim() || null,
+          p_can_view_activity: usherForm.can_view_activity,
+        },
+      );
 
       if (rpcError) throw rpcError;
 
@@ -515,7 +550,10 @@ export default function Admin() {
       notify("ok", "Usher account created.");
       await loadAllData();
     } catch (err) {
-      notify("err", err instanceof Error ? err.message : "Failed to create usher.");
+      notify(
+        "err",
+        err instanceof Error ? err.message : "Failed to create usher.",
+      );
     } finally {
       setCreatingUsher(false);
     }
@@ -523,7 +561,7 @@ export default function Admin() {
 
   const handleToggleStaffField = async (
     staff: StaffProfile,
-    field: "is_active" | "can_view_activity"
+    field: "is_active" | "can_view_activity",
   ) => {
     if (staff.id === profile?.id && field === "is_active") {
       notify("err", "You cannot deactivate your own admin account.");
@@ -539,7 +577,7 @@ export default function Admin() {
       return;
     }
     setStaffList((prev) =>
-      prev.map((s) => (s.id === staff.id ? { ...s, [field]: nextVal } : s))
+      prev.map((s) => (s.id === staff.id ? { ...s, [field]: nextVal } : s)),
     );
   };
 
@@ -563,7 +601,10 @@ export default function Admin() {
       if (error) throw error;
       notify("ok", "System settings saved.");
     } catch (err) {
-      notify("err", err instanceof Error ? err.message : "Failed to save settings.");
+      notify(
+        "err",
+        err instanceof Error ? err.message : "Failed to save settings.",
+      );
     } finally {
       setSavingSettings(false);
     }
@@ -572,7 +613,9 @@ export default function Admin() {
   if (authLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5]">
-        <p className="text-sm text-[#6E6A63]">Loading administrator workspace...</p>
+        <p className="text-sm text-[#6E6A63]">
+          Loading administrator workspace...
+        </p>
       </div>
     );
   }
@@ -585,24 +628,26 @@ export default function Admin() {
             Supabase Setup Required
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[#6E6A63]">
-            Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to
-            your <code>.env</code> file, run the SQL migration in{" "}
-            <code>supabase/migrations/001_wedding_guest_system.sql</code>, and create
-            your first admin user in Supabase Auth.
+            Add <code>VITE_SUPABASE_URL</code> and{" "}
+            <code>VITE_SUPABASE_ANON_KEY</code> to your <code>.env</code> file,
+            run the SQL migration in{" "}
+            <code>supabase/migrations/001_wedding_guest_system.sql</code>, and
+            create your first admin user in Supabase Auth.
           </p>
         </div>
       </div>
     );
   }
 
-  const tabs: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
-    { id: "overview", label: "Overview", icon: LayoutDashboard },
-    { id: "guests", label: "Guests", icon: Users },
-    { id: "cards", label: "Access Cards", icon: CreditCard },
-    { id: "checkin", label: "Check-In", icon: QrCode },
-    { id: "ushers", label: "Ushers", icon: Shield },
-    { id: "settings", label: "Settings", icon: SettingsIcon },
-  ];
+  const tabs: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] =
+    [
+      { id: "overview", label: "Overview", icon: LayoutDashboard },
+      { id: "guests", label: "Guests", icon: Users },
+      { id: "cards", label: "Access Cards", icon: CreditCard },
+      { id: "checkin", label: "Check-In", icon: QrCode },
+      { id: "ushers", label: "Ushers", icon: Shield },
+      { id: "settings", label: "Settings", icon: SettingsIcon },
+    ];
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#181715]">
@@ -610,26 +655,36 @@ export default function Admin() {
       <header className="no-print sticky top-0 z-30 border-b border-[#E5DEC9] bg-[#FAF8F5]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-8">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.22em] text-[#8C6D46]">
-              {settings?.wedding_title ?? "Ope 2027"} • Admin Atelier
+            <p className="text-[10px]  tracking-[0.22em] text-[#8C6D46]">
+              #TheRoyalO" • Admin Center
             </p>
             <h1 className="font-serif text-2xl font-semibold tracking-tight text-[#181715]">
               Guest &amp; Access Control
             </h1>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="hidden rounded-full border border-[#DFD5C5] bg-white px-3.5 py-1.5 text-xs font-medium text-[#6B5233] sm:inline-flex">
+          <div className="flex items-center w-full justify-between gap-3">
+            {/* <span className="hidden rounded-full border border-[#DFD5C5] bg-white px-3.5 py-1.5 text-xs font-medium text-[#6B5233] sm:inline-flex">
               Active Event: {settings?.active_event_day ?? "Day 1"}
-            </span>
+            </span> */}
             <button
+              type="button"
+              onClick={openCreateGuest}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#181715] px-4 py-2 text-xs font-medium text-[#FAF8F5] hover:bg-[#2C2A27]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add Guest
+            </button>
+            {/* <button
               type="button"
               onClick={() => void loadAllData()}
               className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D8CFC0] bg-white text-[#55514B] hover:bg-[#F3EFE8]"
               title="Refresh data"
             >
-              <RefreshCw className={`h-4 w-4 ${dataLoading ? "animate-spin" : ""}`} />
-            </button>
+              <RefreshCw
+                className={`h-4 w-4 ${dataLoading ? "animate-spin" : ""}`}
+              />
+            </button> */}
             <button
               type="button"
               onClick={handleSignOut}
@@ -652,7 +707,9 @@ export default function Admin() {
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={`relative inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition ${
-                  active ? "text-[#FAF8F5]" : "text-[#5C5750] hover:text-[#181715]"
+                  active
+                    ? "text-[#FAF8F5]"
+                    : "text-[#5C5750] hover:text-[#181715]"
                 }`}
               >
                 {active && (
@@ -734,7 +791,7 @@ export default function Admin() {
 
                 <div className="grid gap-6 lg:grid-cols-12">
                   {/* Day Breakdown */}
-                  <div className="rounded-3xl border border-[#E5DEC9] bg-white p-6 shadow-xs lg:col-span-5">
+                  {/* <div className="rounded-3xl border border-[#E5DEC9] bg-white p-6 shadow-xs lg:col-span-5">
                     <h2 className="font-serif text-2xl font-semibold text-[#181715]">
                       Attendance by Event Day
                     </h2>
@@ -762,14 +819,14 @@ export default function Admin() {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </div> */}
 
                   {/* Recent Check-In Log */}
                   <div className="rounded-3xl border border-[#E5DEC9] bg-white p-6 shadow-xs lg:col-span-7">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-start justify-between">
                       <div>
                         <h2 className="font-serif text-2xl font-semibold text-[#181715]">
-                          Recent Check-In Activity
+                          Recent Check-In
                         </h2>
                         <p className="mt-1 text-xs text-[#6E6A63]">
                           Latest verified arrivals across all gates
@@ -780,7 +837,7 @@ export default function Admin() {
                         onClick={() => setActiveTab("checkin")}
                         className="rounded-full border border-[#D8CFC0] px-3.5 py-1.5 text-xs font-medium hover:bg-[#FAF8F5]"
                       >
-                        Open Check-In
+                        Check-In
                       </button>
                     </div>
 
@@ -809,10 +866,13 @@ export default function Admin() {
                                 {ci.method}
                               </span>
                               <p className="mt-1 text-[11px] text-[#8A837A]">
-                                {new Date(ci.checkedInAt).toLocaleTimeString([], {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })}
+                                {new Date(ci.checkedInAt).toLocaleTimeString(
+                                  [],
+                                  {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  },
+                                )}
                               </p>
                             </div>
                           </li>
@@ -827,9 +887,9 @@ export default function Admin() {
             {/* GUESTS TAB */}
             {activeTab === "guests" && (
               <div className="space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-1 flex-wrap items-center gap-2.5">
-                    <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
+                <div className="flex flex-col items-center w-full justify-center gap-3">
+                  <div className="w-full flex items-center gap-3 justify-between">
+                    <div className="relative min-w-55 flex-1 sm:max-w-xs">
                       <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A837A]" />
                       <input
                         type="text"
@@ -840,46 +900,47 @@ export default function Admin() {
                       />
                     </div>
 
-                    <select
-                      value={dayFilter}
-                      onChange={(e) => setDayFilter(e.target.value as "All" | DayInvited)}
-                      className="rounded-full border border-[#D8CFC0] bg-white px-3.5 py-2 text-xs text-[#181715] focus:border-[#B08D57] focus:outline-none"
-                    >
-                      <option value="All">All Days</option>
-                      <option value="Day 1">Day 1</option>
-                      <option value="Day 2">Day 2</option>
-                      <option value="Both">Both</option>
-                    </select>
-
-                    <select
-                      value={rsvpFilter}
-                      onChange={(e) => setRsvpFilter(e.target.value as "All" | RsvpStatus)}
-                      className="rounded-full border border-[#D8CFC0] bg-white px-3.5 py-2 text-xs text-[#181715] focus:border-[#B08D57] focus:outline-none"
-                    >
-                      <option value="All">All RSVPs</option>
-                      <option value="confirmed">Confirmed</option>
-                      <option value="pending">Pending</option>
-                      <option value="declined">Declined</option>
-                    </select>
-                  </div>
-
-                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setImportModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#D8CFC0] bg-white px-4 py-2 text-xs font-medium text-[#181715] hover:bg-[#F3EFE8]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#D8CFC0] bg-white px-3 py-2 text-xs font-medium text-[#181715] hover:bg-[#F3EFE8]"
                     >
                       <Upload className="h-3.5 w-3.5" />
                       Import CSV
                     </button>
-                    <button
-                      type="button"
-                      onClick={openCreateGuest}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#181715] px-4 py-2 text-xs font-medium text-[#FAF8F5] hover:bg-[#2C2A27]"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      Add Guest
-                    </button>
+                  </div>
+                  <div className="flex justify-between w-full items-center gap-2.5">
+                    <div className="relative inline-block">
+                      <select
+                        value={dayFilter}
+                        onChange={(e) =>
+                          setDayFilter(e.target.value as "All" | DayInvited)
+                        }
+                        className="appearance-none rounded-full border border-[#D8CFC0] bg-white py-2 pl-4 pr-9 text-xs text-[#181715] focus:border-[#B08D57] focus:outline-none"
+                      >
+                        <option value="All">All Days</option>
+                        <option value="Day 1">Day 1</option>
+                        <option value="Day 2">Day 2</option>
+                        <option value="Both">Both</option>
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E6A63]" />
+                    </div>
+
+                    <div className="relative inline-block">
+                      <select
+                        value={rsvpFilter}
+                        onChange={(e) =>
+                          setRsvpFilter(e.target.value as "All" | RsvpStatus)
+                        }
+                        className="appearance-none rounded-full border border-[#D8CFC0] bg-white py-2 pl-4 pr-9 text-xs text-[#181715] focus:border-[#B08D57] focus:outline-none"
+                      >
+                        <option value="All">All RSVPs</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="pending">Pending</option>
+                        <option value="declined">Declined</option>
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E6A63]" />
+                    </div>
                   </div>
                 </div>
 
@@ -888,13 +949,27 @@ export default function Admin() {
                     <table className="w-full text-left text-xs">
                       <thead className="border-b border-[#EFEAE0] bg-[#FAF8F5] text-[11px] uppercase tracking-wider text-[#7B746B]">
                         <tr>
-                          <th className="px-5 py-3.5 font-medium">Guest</th>
-                          <th className="px-4 py-3.5 font-medium">Day Invited</th>
-                          <th className="px-4 py-3.5 font-medium">RSVP</th>
-                          <th className="px-4 py-3.5 font-medium">Table / Party</th>
-                          <th className="px-4 py-3.5 font-medium">Access Code</th>
-                          <th className="px-4 py-3.5 font-medium">Check-In</th>
-                          <th className="px-5 py-3.5 text-right font-medium">Actions</th>
+                          <th className="px-5 py-3.5 font-medium text-center">
+                            Guest
+                          </th>
+                          <th className="px-4 py-3.5 font-medium text-center">
+                            Day
+                          </th>
+                          <th className="px-4 py-3.5 font-medium text-center">
+                            RSVP
+                          </th>
+                          <th className="px-4 py-3.5 font-medium text-center">
+                            Table
+                          </th>
+                          <th className="px-4 py-3.5 font-medium text-center">
+                            Access Code
+                          </th>
+                          <th className="px-4 py-3.5 font-medium text-center">
+                            Check-In
+                          </th>
+                          <th className="px-5 py-3.5  font-medium text-center">
+                            Actions
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#F0EAE0]">
@@ -910,7 +985,7 @@ export default function Admin() {
                         ) : (
                           filteredGuests.map((guest) => {
                             const activeCard = guest.access_cards?.find(
-                              (c) => c.status === "active"
+                              (c) => c.status === "active",
                             );
                             const checkedDays =
                               guest.check_ins?.map((c) => c.event_day) ?? [];
@@ -930,26 +1005,26 @@ export default function Admin() {
                                     </p>
                                   )}
                                 </td>
-                                <td className="px-4 py-3.5">
-                                  <span className="rounded-full border border-[#DFD5C5] bg-[#FAF6EE] px-2.5 py-0.5 text-[11px] font-medium text-[#6B5233]">
+                                <td className="px-1 py-3.5 text-center">
+                                  <span className=" py-0.5 text-[11px] font-medium text-[#6B5233]">
                                     {guest.day_invited}
                                   </span>
                                 </td>
-                                <td className="px-4 py-3.5">
+                                <td className="px-3 py-3.5">
                                   <select
                                     value={guest.rsvp_status}
                                     onChange={(e) =>
                                       void handleQuickRsvp(
                                         guest.id,
-                                        e.target.value as RsvpStatus
+                                        e.target.value as RsvpStatus,
                                       )
                                     }
-                                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium capitalize focus:outline-none ${
+                                    className={`rounded-full px-2.5 pr-0 py-1 text-[11px] font-medium capitalize focus:outline-none ${
                                       guest.rsvp_status === "confirmed"
                                         ? "bg-emerald-50 text-emerald-700"
                                         : guest.rsvp_status === "declined"
-                                        ? "bg-red-50 text-red-700"
-                                        : "bg-amber-50 text-amber-700"
+                                          ? "bg-red-50 text-red-700"
+                                          : "bg-amber-50 text-amber-700"
                                     }`}
                                   >
                                     <option value="pending">pending</option>
@@ -957,16 +1032,18 @@ export default function Admin() {
                                     <option value="declined">declined</option>
                                   </select>
                                 </td>
-                                <td className="px-4 py-3.5 text-[#55514B]">
-                                  {guest.table_assignment || "—"} • {guest.party_size}{" "}
-                                  {guest.party_size === 1 ? "seat" : "seats"}
+                                <td className="px-4 py-3.5 text-[#55514B] text-center ">
+                                  {guest.table_assignment || "—"}
                                 </td>
                                 <td className="px-4 py-3.5">
                                   {activeCard ? (
                                     <button
                                       type="button"
                                       onClick={() =>
-                                        setCardModalGuest({ guest, card: activeCard })
+                                        setCardModalGuest({
+                                          guest,
+                                          card: activeCard,
+                                        })
                                       }
                                       className="inline-flex items-center gap-1.5 rounded-lg bg-[#F3EFE8] px-2.5 py-1 font-mono text-[11px] font-medium text-[#181715] hover:bg-[#E8DFD1]"
                                     >
@@ -1003,7 +1080,9 @@ export default function Admin() {
                                     </button>
                                     <button
                                       type="button"
-                                      onClick={() => void handleDeleteGuest(guest)}
+                                      onClick={() =>
+                                        void handleDeleteGuest(guest)
+                                      }
                                       className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
                                       title="Delete guest"
                                     >
@@ -1031,7 +1110,8 @@ export default function Admin() {
                       Guest Access Cards
                     </h2>
                     <p className="text-xs text-[#6E6A63]">
-                      View, print, reissue, or revoke guest QR &amp; access code cards
+                      View, print, reissue, or revoke guest QR &amp; access code
+                      cards
                     </p>
                   </div>
                 </div>
@@ -1042,11 +1122,17 @@ export default function Admin() {
                       <thead className="border-b border-[#EFEAE0] bg-[#FAF8F5] text-[11px] uppercase tracking-wider text-[#7B746B]">
                         <tr>
                           <th className="px-5 py-3.5 font-medium">Guest</th>
-                          <th className="px-4 py-3.5 font-medium">Day Invited</th>
-                          <th className="px-4 py-3.5 font-medium">Access Code</th>
+                          <th className="px-4 py-3.5 font-medium">
+                            Day Invited
+                          </th>
+                          <th className="px-4 py-3.5 font-medium">
+                            Access Code
+                          </th>
                           <th className="px-4 py-3.5 font-medium">Status</th>
                           <th className="px-4 py-3.5 font-medium">Issued</th>
-                          <th className="px-5 py-3.5 text-right font-medium">Controls</th>
+                          <th className="px-5 py-3.5 text-right font-medium">
+                            Controls
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#F0EAE0]">
@@ -1079,14 +1165,18 @@ export default function Admin() {
                               <div className="inline-flex items-center gap-2">
                                 <button
                                   type="button"
-                                  onClick={() => setCardModalGuest({ guest, card })}
+                                  onClick={() =>
+                                    setCardModalGuest({ guest, card })
+                                  }
                                   className="rounded-full border border-[#D8CFC0] px-3 py-1 text-[11px] font-medium hover:bg-[#FAF8F5]"
                                 >
                                   View Card
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => void handleReissueCard(guest.id)}
+                                  onClick={() =>
+                                    void handleReissueCard(guest.id)
+                                  }
                                   className="rounded-full border border-[#D8CFC0] px-3 py-1 text-[11px] font-medium text-[#6B5233] hover:bg-[#FAF6EE]"
                                 >
                                   Reissue
@@ -1094,7 +1184,9 @@ export default function Admin() {
                                 {card.status === "active" && (
                                   <button
                                     type="button"
-                                    onClick={() => void handleRevokeCard(card.id)}
+                                    onClick={() =>
+                                      void handleRevokeCard(card.id)
+                                    }
                                     className="inline-flex items-center gap-1 rounded-full border border-red-200 px-3 py-1 text-[11px] font-medium text-red-600 hover:bg-red-50"
                                   >
                                     <Ban className="h-3 w-3" />
@@ -1131,8 +1223,8 @@ export default function Admin() {
                       Staff &amp; Usher Permissions
                     </h2>
                     <p className="text-xs text-[#6E6A63]">
-                      Ushers can only verify and check in guests; guest lists and card
-                      issuance remain restricted.
+                      Ushers can only verify and check in guests; guest lists
+                      and card issuance remain restricted.
                     </p>
                   </div>
                   <button
@@ -1152,10 +1244,16 @@ export default function Admin() {
                         <tr>
                           <th className="px-5 py-3.5 font-medium">Name</th>
                           <th className="px-4 py-3.5 font-medium">Role</th>
-                          <th className="px-4 py-3.5 font-medium">Assigned Gate</th>
-                          <th className="px-4 py-3.5 font-medium">Activity Feed</th>
+                          <th className="px-4 py-3.5 font-medium">
+                            Assigned Gate
+                          </th>
+                          <th className="px-4 py-3.5 font-medium">
+                            Activity Feed
+                          </th>
                           <th className="px-4 py-3.5 font-medium">Status</th>
-                          <th className="px-5 py-3.5 text-right font-medium">Actions</th>
+                          <th className="px-5 py-3.5 text-right font-medium">
+                            Actions
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#F0EAE0]">
@@ -1165,7 +1263,9 @@ export default function Admin() {
                               <p className="font-medium text-[#181715]">
                                 {staff.full_name}
                               </p>
-                              <p className="text-[11px] text-[#7B746B]">{staff.email}</p>
+                              <p className="text-[11px] text-[#7B746B]">
+                                {staff.email}
+                              </p>
                             </td>
                             <td className="px-4 py-3.5">
                               <span
@@ -1185,7 +1285,10 @@ export default function Admin() {
                               <button
                                 type="button"
                                 onClick={() =>
-                                  void handleToggleStaffField(staff, "can_view_activity")
+                                  void handleToggleStaffField(
+                                    staff,
+                                    "can_view_activity",
+                                  )
                                 }
                                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                                   staff.can_view_activity
@@ -1212,11 +1315,16 @@ export default function Admin() {
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    void handleToggleStaffField(staff, "is_active")
+                                    void handleToggleStaffField(
+                                      staff,
+                                      "is_active",
+                                    )
                                   }
                                   className="rounded-full border border-[#D8CFC0] px-3 py-1 text-[11px] font-medium hover:bg-[#FAF8F5]"
                                 >
-                                  {staff.is_active ? "Deactivate" : "Reactivate"}
+                                  {staff.is_active
+                                    ? "Deactivate"
+                                    : "Reactivate"}
                                 </button>
                               )}
                             </td>
@@ -1253,7 +1361,10 @@ export default function Admin() {
                       type="text"
                       value={settings.wedding_title}
                       onChange={(e) =>
-                        setSettings({ ...settings, wedding_title: e.target.value })
+                        setSettings({
+                          ...settings,
+                          wedding_title: e.target.value,
+                        })
                       }
                       className="mt-1.5 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
                     />
@@ -1287,7 +1398,10 @@ export default function Admin() {
                       type="text"
                       value={settings.day_1_label}
                       onChange={(e) =>
-                        setSettings({ ...settings, day_1_label: e.target.value })
+                        setSettings({
+                          ...settings,
+                          day_1_label: e.target.value,
+                        })
                       }
                       className="mt-1.5 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
                     />
@@ -1300,7 +1414,10 @@ export default function Admin() {
                       type="text"
                       value={settings.day_2_label}
                       onChange={(e) =>
-                        setSettings({ ...settings, day_2_label: e.target.value })
+                        setSettings({
+                          ...settings,
+                          day_2_label: e.target.value,
+                        })
                       }
                       className="mt-1.5 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
                     />
@@ -1314,7 +1431,8 @@ export default function Admin() {
                         Require Confirmed RSVP for Check-In
                       </p>
                       <p className="text-[#6E6A63]">
-                        Block check-in if guest RSVP is still pending or declined
+                        Block check-in if guest RSVP is still pending or
+                        declined
                       </p>
                     </div>
                     <input
@@ -1336,7 +1454,8 @@ export default function Admin() {
                         Allow Usher Activity Feed
                       </p>
                       <p className="text-[#6E6A63]">
-                        Let permitted ushers view recent check-in activity at the venue
+                        Let permitted ushers view recent check-in activity at
+                        the venue
                       </p>
                     </div>
                     <input
@@ -1509,8 +1628,8 @@ export default function Admin() {
               {savingGuest
                 ? "Saving..."
                 : guestForm.id
-                ? "Save Changes"
-                : "Create & Issue Card"}
+                  ? "Save Changes"
+                  : "Create & Issue Card"}
             </button>
           </div>
         </form>
@@ -1524,8 +1643,8 @@ export default function Admin() {
       >
         <form onSubmit={handleImportCsv} className="space-y-4">
           <p className="text-xs text-[#6E6A63]">
-            Paste CSV rows below. Each guest automatically receives an active QR &amp;
-            access code card.
+            Paste CSV rows below. Each guest automatically receives an active QR
+            &amp; access code card.
           </p>
           <textarea
             rows={7}
@@ -1593,12 +1712,16 @@ export default function Admin() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#55514B]">Email *</label>
+            <label className="block text-xs font-medium text-[#55514B]">
+              Email *
+            </label>
             <input
               type="email"
               required
               value={usherForm.email}
-              onChange={(e) => setUsherForm({ ...usherForm, email: e.target.value })}
+              onChange={(e) =>
+                setUsherForm({ ...usherForm, email: e.target.value })
+              }
               className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
             />
           </div>
@@ -1636,7 +1759,10 @@ export default function Admin() {
               type="checkbox"
               checked={usherForm.can_view_activity}
               onChange={(e) =>
-                setUsherForm({ ...usherForm, can_view_activity: e.target.checked })
+                setUsherForm({
+                  ...usherForm,
+                  can_view_activity: e.target.checked,
+                })
               }
               className="h-4 w-4 accent-[#181715]"
             />
@@ -1676,7 +1802,7 @@ function StatCard({
   icon: typeof Users;
 }) {
   return (
-    <div className="rounded-3xl border border-[#E5DEC9] bg-white p-5 shadow-xs">
+    <div className="rounded-3xl border border-[#E5DEC9] bg-white p-5 py-3 shadow-xs">
       <div className="flex items-center justify-between">
         <span className="text-[11px] uppercase tracking-[0.16em] text-[#7B746B]">
           {label}
@@ -1685,8 +1811,10 @@ function StatCard({
           <Icon className="h-4 w-4" />
         </div>
       </div>
-      <p className="mt-3 font-serif text-4xl font-semibold text-[#181715]">{value}</p>
-      <p className="mt-1 text-xs text-[#6E6A63]">{sub}</p>
+      <p className=" font-serif text-4xl font-semibold text-[#181715]">
+        {value}
+      </p>
+      <p className=" text-xs text-[#6E6A63]">{sub}</p>
     </div>
   );
 }
@@ -1700,7 +1828,8 @@ function ProgressRow({
   current: number;
   total: number;
 }) {
-  const pct = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 0;
+  const pct =
+    total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 0;
   return (
     <div>
       <div className="flex items-center justify-between text-xs">
