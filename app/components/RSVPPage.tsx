@@ -17,15 +17,17 @@ interface VerifyRsvpResult {
 }
 
 const SLIDESHOW_IMAGES = [
-  { src: "/demo1.jpg", alt: "Opeoluwa and Obademilade portrait 1" },
-  { src: "/demo2.jpg", alt: "Opeoluwa and Obademilade portrait 2" },
+  { src: "/photo1.jpeg", alt: "Opeoluwa and Obademilade portrait 1" },
+  { src: "/photo6.jpeg", alt: "Opeoluwa and Obademilade portrait 2" },
 ];
 
 export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
   const [slideIndex, setSlideIndex] = useState(0);
   const [guestName, setGuestName] = useState("");
   const [checking, setChecking] = useState(false);
-  const [matchedGuest, setMatchedGuest] = useState<VerifyRsvpResult | null>(null);
+  const [matchedGuest, setMatchedGuest] = useState<VerifyRsvpResult | null>(
+    null,
+  );
   const [notFoundModalOpen, setNotFoundModalOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -85,7 +87,9 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
         setNotFoundModalOpen(true);
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Unable to verify name.");
+      setErrorMsg(
+        err instanceof Error ? err.message : "Unable to verify name.",
+      );
     } finally {
       setChecking(false);
     }
@@ -104,9 +108,12 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
           }}
         />
 
+        {/* Subtle Architectural Shapes & Botanical Etching Illustrations */}
+        <HeroBackgroundArtwork />
+
         {/* Top Tag */}
-        <p className="relative z-10 font-serif text-xs uppercase tracking-[0.36em] text-[#E5D9C5] sm:text-sm">
-          Ope 2027 • #TheRoyalO
+        <p className="relative z-10 font-serif font-semibold text-[#E5D9C5] sm:text-sm">
+          #TheRoyalO
         </p>
 
         {/* Center Crest & Names */}
@@ -157,12 +164,12 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
           RSVP
         </h2>
         <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-[#E5D9C5] sm:text-base">
-          We are so honored to share this most significant chapter of our lives with you.
-          Please confirm your attendance below.
+          We are so honored to share this most significant chapter of our lives
+          with you. Please confirm your attendance below.
         </p>
 
         {/* Rounded-Arch Automatic Slideshow */}
-        <div className="relative mx-auto mt-8 aspect-[4/5] w-full max-w-md overflow-hidden rounded-[2.5rem] border border-[#C5A678]/60 bg-[#2F4234] shadow-2xl">
+        <div className="relative mx-auto mt-8 aspect-4/5 w-full max-w-lg overflow-hidden rounded-[2.5rem] border border-[#C5A678]/60 bg-[#2F4234] shadow-2xl">
           <AnimatePresence mode="sync">
             <motion.img
               key={SLIDESHOW_IMAGES[slideIndex].src}
@@ -200,8 +207,8 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
         id="rsvp-form-section"
         className="mx-auto max-w-2xl px-6 pb-16 pt-4 text-center"
       >
-        <div className="mx-auto max-w-md rounded-[2.25rem] border border-[#C5A678]/50 bg-[#E5D9C5] p-5 shadow-xl sm:p-7">
-          <div className="rounded-3xl border border-[#C5A678]/40 bg-[#F7F4EA] p-6 text-left text-[#405746] shadow-xs sm:p-8">
+        <div className="mx-auto max-w-md rounded-[2.25rem] border border-[#C5A678]/50 bg-[#E5D9C5] p-3 shadow-xl sm:p-7">
+          <div className="rounded-3xl border border-[#C5A678]/40 bg-[#F7F4EA] p-8 text-left text-[#405746] shadow-xs sm:p-8">
             <div className="text-center">
               <h3 className="font-serif text-xl font-semibold text-[#405746]">
                 Love in full bloom.
@@ -214,15 +221,15 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div>
                 <p className="text-sm font-medium text-[#405746]">
-                  Will you be joining us?
+                  Will you be available to celebrate with us?
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-[#405746]/75">
-                  Please enter your full name. It must match the name saved on the guest
-                  list.
+                  Please enter your full name. It should match the name saved on
+                  the guest list.
                 </p>
               </div>
 
-              <div>
+              <div className="mt-8">
                 <label
                   htmlFor="rsvp-guest-name"
                   className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#405746]/80"
@@ -288,7 +295,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
         </div>
 
         {/* Footer Actions */}
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+        {/* <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
           {onReplayOpening && (
             <button
               type="button"
@@ -305,7 +312,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
           >
             Staff &amp; Admin Portal
           </Link>
-        </div>
+        </div> */}
       </section>
 
       {/* NOT FOUND MODAL */}
@@ -346,8 +353,8 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
                 Name Not Found
               </h3>
               <p className="mt-2.5 text-sm leading-relaxed text-[#405746]/85">
-                Couldn&rsquo;t find this name on the guest list, please contact the
-                couples for clarifications
+                Couldn&rsquo;t find this name on the guest list, please contact
+                the couples for clarifications
               </p>
 
               <button
@@ -361,6 +368,123 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
           </div>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+export function HeroBackgroundArtwork() {
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+      aria-hidden="true"
+    >
+      {/* Diffused Champagne & Sage Atmospheric Glows */}
+      <div
+        className="absolute left-1/2 top-[34%] h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(197,166,120,0.16) 0%, rgba(168,181,160,0.08) 45%, transparent 72%)",
+        }}
+      />
+
+      {/* Concentric Hairline Halo Rings Behind the Crest */}
+      <div className="absolute left-1/2 top-[34%] h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C5A678]/15 sm:h-[440px] sm:w-[440px]" />
+      <div className="absolute left-1/2 top-[34%] h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#E5D9C5]/10 sm:h-[560px] sm:w-[560px]" />
+
+      {/* Architectural Cathedral Arch Frame */}
+      <div className="absolute inset-x-4 bottom-4 top-4 rounded-t-[999px] border border-[#C5A678]/20 sm:inset-x-10 sm:bottom-8 sm:top-8" />
+      <div className="absolute inset-x-6 bottom-6 top-6 rounded-t-[999px] border border-[#E5D9C5]/10 sm:inset-x-12 sm:bottom-10 sm:top-10" />
+
+      {/* Fine-Line Botanical Engraving — Top Left */}
+      <svg
+        viewBox="0 0 320 420"
+        className="absolute -left-10 -top-6 h-72 w-56 text-[#E5D9C5] opacity-[0.16] sm:left-0 sm:top-0 sm:h-96 sm:w-72"
+        fill="none"
+      >
+        <path
+          d="M 10 380 C 30 270, 85 180, 180 65"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M 42 295 C 95 270, 145 245, 205 205"
+          stroke="#C5A678"
+          strokeWidth="0.9"
+        />
+        {/* Delicate Botanical Leaves (contour line-art) */}
+        <path
+          d="M 55 245 C 25 220, 28 185, 65 180 C 75 205, 72 230, 55 245 Z"
+          stroke="currentColor"
+          strokeWidth="1"
+        />
+        <path
+          d="M 98 185 C 65 165, 68 128, 108 122 C 118 148, 114 172, 98 185 Z"
+          stroke="currentColor"
+          strokeWidth="1"
+        />
+        <path
+          d="M 145 125 C 122 96, 132 62, 168 62 C 172 90, 162 112, 145 125 Z"
+          stroke="currentColor"
+          strokeWidth="1"
+        />
+        <path
+          d="M 118 258 C 148 232, 185 236, 195 268 C 168 278, 138 272, 118 258 Z"
+          stroke="#C5A678"
+          strokeWidth="0.9"
+        />
+        {/* Engraved Calla / Garden Blossom Silhouette */}
+        <path
+          d="M 178 68 C 195 22, 245 18, 255 58 C 232 82, 198 84, 178 68 Z"
+          stroke="#F7F4EA"
+          strokeWidth="1.1"
+        />
+        <path
+          d="M 205 205 C 238 178, 275 190, 265 224 C 240 232, 215 222, 205 205 Z"
+          stroke="#F7F4EA"
+          strokeWidth="1"
+        />
+      </svg>
+
+      {/* Fine-Line Botanical Engraving — Bottom Right (mirrored & inverted) */}
+      <svg
+        viewBox="0 0 320 420"
+        className="absolute -bottom-8 -right-10 h-72 w-56 rotate-180 text-[#E5D9C5] opacity-[0.16] sm:bottom-0 sm:right-0 sm:h-96 sm:w-72"
+        fill="none"
+      >
+        <path
+          d="M 10 380 C 30 270, 85 180, 180 65"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M 42 295 C 95 270, 145 245, 205 205"
+          stroke="#C5A678"
+          strokeWidth="0.9"
+        />
+        <path
+          d="M 55 245 C 25 220, 28 185, 65 180 C 75 205, 72 230, 55 245 Z"
+          stroke="currentColor"
+          strokeWidth="1"
+        />
+        <path
+          d="M 98 185 C 65 165, 68 128, 108 122 C 118 148, 114 172, 98 185 Z"
+          stroke="currentColor"
+          strokeWidth="1"
+        />
+        <path
+          d="M 145 125 C 122 96, 132 62, 168 62 C 172 90, 162 112, 145 125 Z"
+          stroke="currentColor"
+          strokeWidth="1"
+        />
+        <path
+          d="M 178 68 C 195 22, 245 18, 255 58 C 232 82, 198 84, 178 68 Z"
+          stroke="#F7F4EA"
+          strokeWidth="1.1"
+        />
+      </svg>
+
+      {/* Subtle Diamond Accent Points */}
+      <div className="absolute left-1/2 top-8 h-2 w-2 -translate-x-1/2 rotate-45 border border-[#C5A678]/45 sm:top-12" />
     </div>
   );
 }
