@@ -13,6 +13,7 @@ interface VerifyRsvpResult {
   matched: boolean;
   guest_name: string | null;
   day_invited: DayInvited | null;
+  day1_time: string | null;
   rsvp_status: RsvpStatus | null;
 }
 
@@ -96,15 +97,15 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#405746] text-[#F7F4EA]">
+    <div className="min-h-screen w-full bg-[#F6F0E6] text-[#493C32]">
       {/* SECTION 1: HERO / SAVE THE DATE */}
       <section className="relative flex min-h-dvh flex-col items-center justify-between overflow-hidden px-6 py-12 text-center sm:py-16">
-        {/* Subtle atmospheric garden & champagne gradient */}
+        {/* Subtle Warm Cream & Dusty Terracotta Atmospheric Gradient */}
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse at 50% 35%, rgba(168,181,160,0.22) 0%, rgba(64,87,70,0.92) 55%, #2D3F32 100%)",
+              "radial-gradient(ellipse at 50% 35%, rgba(214,161,138,0.22) 0%, rgba(246,240,230,0.92) 58%, #EDE3D4 100%)",
           }}
         />
 
@@ -112,17 +113,17 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
         <HeroBackgroundArtwork />
 
         {/* Top Tag */}
-        <p className="relative z-10 font-serif font-semibold text-[#E5D9C5] sm:text-sm">
+        <p className="relative z-10 font-serif text-xs font-semibold uppercase tracking-[0.34em] text-[#788267] sm:text-sm">
           #TheRoyalO
         </p>
 
         {/* Center Crest & Names */}
         <div className="relative z-10 my-auto flex flex-col items-center py-8">
           {/* Filigree Oval Monogram Crest */}
-          <div className="relative flex h-44 w-36 items-center justify-center rounded-[50%] border-2 border-[#C5A678] bg-[#F7F4EA] shadow-[0_18px_45px_rgba(20,30,22,0.35)] ring-4 ring-[#C5A678]/25 sm:h-52 sm:w-40">
-            <div className="flex h-[88%] w-[86%] items-center justify-center rounded-[50%] border border-[#C5A678]/60">
+          <div className="relative flex h-44 w-36 items-center justify-center rounded-[50%] border-2 border-[#A66B52] bg-[#F6F0E6] shadow-[0_18px_45px_rgba(73,60,50,0.14)] ring-4 ring-[#D6A18A]/35 sm:h-52 sm:w-40">
+            <div className="flex h-[88%] w-[86%] items-center justify-center rounded-[50%] border border-[#788267]/50">
               <span
-                className="text-4xl font-bold text-[#405746] sm:text-5xl"
+                className="text-4xl font-bold text-[#A66B52] sm:text-5xl"
                 style={{ fontFamily: "'Great Vibes', cursive" }}
               >
                 O&amp;O
@@ -131,7 +132,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
           </div>
 
           <h1
-            className="mt-8 text-5xl font-bold leading-tight text-[#F7F4EA] sm:text-7xl"
+            className="mt-8 text-5xl font-bold leading-tight text-[#493C32] sm:text-7xl"
             style={{ fontFamily: "'Great Vibes', cursive" }}
           >
             Opeoluwa &amp;
@@ -139,37 +140,37 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
             Obademilade
           </h1>
 
-          <p className="mt-4 font-serif text-sm uppercase tracking-[0.28em] text-[#E5D9C5] sm:text-base">
+          <p className="mt-4 font-serif text-sm uppercase tracking-[0.28em] text-[#788267] sm:text-base">
             Are Getting Married
           </p>
 
           <button
             type="button"
             onClick={scrollToRsvpForm}
-            className="mt-8 rounded-full border border-[#C5A678] bg-[#F7F4EA] px-12 py-3 text-xs font-semibold uppercase tracking-[0.26em] text-[#405746] shadow-md transition hover:bg-[#E5D9C5]"
+            className="mt-8 rounded-full border border-[#A66B52] bg-[#A66B52] px-12 py-3 text-xs font-semibold uppercase tracking-[0.26em] text-[#F6F0E6] shadow-md transition hover:bg-[#8F5942]"
           >
             RSVP
           </button>
         </div>
 
         {/* Bottom Location / Subtitle */}
-        <p className="relative z-10 font-serif text-xs uppercase tracking-[0.32em] text-[#A8B5A0] sm:text-sm">
+        <p className="relative z-10 font-serif text-xs uppercase tracking-[0.32em] text-[#788267] sm:text-sm">
           Two Days of Celebration
         </p>
       </section>
 
       {/* SECTION 2: RSVP INTRO + AUTOMATIC SMOOTH SLIDESHOW */}
       <section className="mx-auto max-w-2xl px-6 pb-12 pt-10 text-center sm:pt-14">
-        <h2 className="font-serif text-4xl font-normal uppercase tracking-[0.18em] text-[#F7F4EA] sm:text-5xl">
+        <h2 className="font-serif text-4xl font-normal uppercase tracking-[0.18em] text-[#493C32] sm:text-5xl">
           RSVP
         </h2>
-        <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-[#E5D9C5] sm:text-base">
+        <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-[#493C32]/80 sm:text-base">
           We are so honored to share this most significant chapter of our lives
           with you. Please confirm your attendance below.
         </p>
 
         {/* Rounded-Arch Automatic Slideshow */}
-        <div className="relative mx-auto mt-8 aspect-4/5 w-full max-w-lg overflow-hidden rounded-[2.5rem] border border-[#C5A678]/60 bg-[#2F4234] shadow-2xl">
+        <div className="relative mx-auto mt-8 aspect-[4/5] w-full max-w-md overflow-hidden rounded-[2.5rem] border-2 border-[#788267]/45 bg-[#D6A18A]/25 shadow-xl">
           <AnimatePresence mode="sync">
             <motion.img
               key={SLIDESHOW_IMAGES[slideIndex].src}
@@ -193,8 +194,8 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
                 aria-label={`View photo ${idx + 1}`}
                 className={`h-1.5 rounded-full transition-all ${
                   idx === slideIndex
-                    ? "w-6 bg-[#F7F4EA]"
-                    : "w-1.5 bg-[#F7F4EA]/50"
+                    ? "w-6 bg-[#F6F0E6]"
+                    : "w-1.5 bg-[#F6F0E6]/55"
                 }`}
               />
             ))}
@@ -207,32 +208,32 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
         id="rsvp-form-section"
         className="mx-auto max-w-2xl px-6 pb-16 pt-4 text-center"
       >
-        <div className="mx-auto max-w-md rounded-[2.25rem] border border-[#C5A678]/50 bg-[#E5D9C5] p-3 shadow-xl sm:p-7">
-          <div className="rounded-3xl border border-[#C5A678]/40 bg-[#F7F4EA] p-8 text-left text-[#405746] shadow-xs sm:p-8">
+        <div className="mx-auto max-w-md rounded-[2.25rem] border border-[#D6A18A] bg-[#D6A18A]/45 p-3 shadow-xl sm:p-7">
+          <div className="rounded-3xl border border-[#788267]/35 bg-[#F6F0E6] p-6 text-left text-[#493C32] shadow-xs sm:p-8">
             <div className="text-center">
-              <h3 className="font-serif text-xl font-semibold text-[#405746]">
+              <h3 className="font-serif text-xl font-semibold text-[#493C32]">
                 Love in full bloom.
               </h3>
-              <p className="mt-0.5 font-serif text-sm text-[#A8B5A0]">
+              <p className="mt-0.5 font-serif text-sm text-[#788267]">
                 Opeoluwa &amp; Obademilade
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div>
-                <p className="text-sm font-medium text-[#405746]">
-                  Will you be available to celebrate with us?
+                <p className="text-sm font-medium text-[#493C32]">
+                  Will you be joining us?
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-[#405746]/75">
-                  Please enter your full name. It should match the name saved on
+                <p className="mt-1 text-xs leading-relaxed text-[#493C32]/75">
+                  Please enter your full name. It must match the name saved on
                   the guest list.
                 </p>
               </div>
 
-              <div className="mt-8">
+              <div>
                 <label
                   htmlFor="rsvp-guest-name"
-                  className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#405746]/80"
+                  className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#788267]"
                 >
                   Guest Full Name
                 </label>
@@ -243,7 +244,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
                   placeholder="Enter your full name"
-                  className="mt-1.5 w-full rounded-xl border border-[#C5A678]/70 bg-white px-4 py-3 text-sm text-[#405746] placeholder:text-[#A8B5A0] focus:border-[#405746] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#D6A18A] bg-white px-4 py-3 text-sm text-[#493C32] placeholder:text-[#493C32]/40 focus:border-[#A66B52] focus:outline-none"
                 />
               </div>
 
@@ -256,7 +257,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
               <button
                 type="submit"
                 disabled={checking || !guestName.trim()}
-                className="w-full rounded-full bg-[#405746] py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F7F4EA] transition hover:bg-[#334638] disabled:opacity-50"
+                className="w-full rounded-full bg-[#A66B52] py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F6F0E6] transition hover:bg-[#8F5942] disabled:opacity-50"
               >
                 {checking ? "Checking Guest List..." : "Continue"}
               </button>
@@ -269,20 +270,23 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="mt-5 flex items-start gap-3 rounded-2xl border border-[#A8B5A0] bg-[#E5D9C5]/45 p-4 text-[#405746]"
+                  className="mt-5 flex items-start gap-3 rounded-2xl border border-[#788267]/50 bg-[#788267]/12 p-4 text-[#493C32]"
                 >
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#405746]" />
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#788267]" />
                   <div>
                     <p className="text-sm font-semibold">
                       Welcome, {matchedGuest.guest_name}!
                     </p>
-                    <p className="mt-1 text-xs text-[#405746]/85">
+                    <p className="mt-1 text-xs text-[#493C32]/85">
                       Your name is confirmed on our guest list
                       {matchedGuest.day_invited
                         ? ` (${
                             matchedGuest.day_invited === "Both"
                               ? "Day 1 & Day 2"
-                              : matchedGuest.day_invited
+                              : matchedGuest.day_invited === "Day 1" &&
+                                  matchedGuest.day1_time
+                                ? `Day 1 • ${matchedGuest.day1_time}`
+                                : matchedGuest.day_invited
                           })`
                         : ""}
                       .
@@ -300,7 +304,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
             <button
               type="button"
               onClick={onReplayOpening}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#C5A678]/60 bg-[#405746] px-5 py-2.5 text-xs font-medium text-[#E5D9C5] transition hover:bg-[#344839]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#788267]/50 bg-[#F6F0E6] px-5 py-2.5 text-xs font-medium text-[#493C32] transition hover:bg-[#D6A18A]/25"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Replay Opening
@@ -308,7 +312,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
           )}
           <Link
             to="/login"
-            className="inline-flex items-center rounded-full border border-[#C5A678]/60 bg-[#E5D9C5]/15 px-5 py-2.5 text-xs font-medium text-[#F7F4EA] transition hover:bg-[#E5D9C5]/25"
+            className="inline-flex items-center rounded-full border border-[#A66B52] bg-[#A66B52] px-5 py-2.5 text-xs font-medium text-[#F6F0E6] transition hover:bg-[#8F5942]"
           >
             Staff &amp; Admin Portal
           </Link>
@@ -324,7 +328,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setNotFoundModalOpen(false)}
-              className="fixed inset-0 bg-[#1B261E]/65 backdrop-blur-xs"
+              className="fixed inset-0 bg-[#493C32]/60 backdrop-blur-xs"
             />
             <motion.div
               role="dialog"
@@ -334,25 +338,25 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ duration: 0.2 }}
-              className="relative z-10 w-full max-w-sm rounded-3xl border border-[#C5A678] bg-[#F7F4EA] p-7 text-center text-[#405746] shadow-2xl"
+              className="relative z-10 w-full max-w-sm rounded-3xl border border-[#788267]/50 bg-[#F6F0E6] p-7 text-center text-[#493C32] shadow-2xl"
             >
               <button
                 type="button"
                 onClick={() => setNotFoundModalOpen(false)}
                 aria-label="Close modal"
-                className="absolute right-4 top-4 rounded-full p-1.5 text-[#405746]/70 hover:bg-[#E5D9C5]/60"
+                className="absolute right-4 top-4 rounded-full p-1.5 text-[#493C32]/70 hover:bg-[#D6A18A]/30"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#E5D9C5] text-[#405746]">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#D6A18A]/35 text-[#A66B52]">
                 <XCircle className="h-6 w-6" />
               </div>
 
-              <h3 className="font-serif text-2xl font-semibold text-[#405746]">
+              <h3 className="font-serif text-2xl font-semibold text-[#493C32]">
                 Name Not Found
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#405746]/85">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#493C32]/85">
                 Couldn&rsquo;t find this name on the guest list, please contact
                 the couples for clarifications
               </p>
@@ -360,7 +364,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
               <button
                 type="button"
                 onClick={() => setNotFoundModalOpen(false)}
-                className="mt-6 w-full rounded-full bg-[#405746] py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F7F4EA] transition hover:bg-[#334638]"
+                className="mt-6 w-full rounded-full bg-[#A66B52] py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F6F0E6] transition hover:bg-[#8F5942]"
               >
                 Try Again
               </button>
@@ -378,27 +382,27 @@ export function HeroBackgroundArtwork() {
       className="pointer-events-none absolute inset-0 overflow-hidden"
       aria-hidden="true"
     >
-      {/* Diffused Champagne & Sage Atmospheric Glows */}
+      {/* Diffused Dusty Terracotta & Olive Atmospheric Glow */}
       <div
         className="absolute left-1/2 top-[34%] h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
         style={{
           background:
-            "radial-gradient(circle, rgba(197,166,120,0.16) 0%, rgba(168,181,160,0.08) 45%, transparent 72%)",
+            "radial-gradient(circle, rgba(214,161,138,0.24) 0%, rgba(120,130,103,0.1) 48%, transparent 72%)",
         }}
       />
 
       {/* Concentric Hairline Halo Rings Behind the Crest */}
-      <div className="absolute left-1/2 top-[34%] h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C5A678]/15 sm:h-[440px] sm:w-[440px]" />
-      <div className="absolute left-1/2 top-[34%] h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#E5D9C5]/10 sm:h-[560px] sm:w-[560px]" />
+      <div className="absolute left-1/2 top-[34%] h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#788267]/20 sm:h-[440px] sm:w-[440px]" />
+      <div className="absolute left-1/2 top-[34%] h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#D6A18A]/25 sm:h-[560px] sm:w-[560px]" />
 
       {/* Architectural Cathedral Arch Frame */}
-      <div className="absolute inset-x-4 bottom-4 top-4 rounded-t-[999px] border border-[#C5A678]/20 sm:inset-x-10 sm:bottom-8 sm:top-8" />
-      <div className="absolute inset-x-6 bottom-6 top-6 rounded-t-[999px] border border-[#E5D9C5]/10 sm:inset-x-12 sm:bottom-10 sm:top-10" />
+      <div className="absolute inset-x-4 bottom-4 top-4 rounded-t-[999px] border border-[#788267]/25 sm:inset-x-10 sm:bottom-8 sm:top-8" />
+      <div className="absolute inset-x-6 bottom-6 top-6 rounded-t-[999px] border border-[#D6A18A]/30 sm:inset-x-12 sm:bottom-10 sm:top-10" />
 
       {/* Fine-Line Botanical Engraving — Top Left */}
       <svg
         viewBox="0 0 320 420"
-        className="absolute -left-10 -top-6 h-72 w-56 text-[#E5D9C5] opacity-[0.16] sm:left-0 sm:top-0 sm:h-96 sm:w-72"
+        className="absolute -left-10 -top-6 h-72 w-56 text-[#788267] opacity-[0.22] sm:left-0 sm:top-0 sm:h-96 sm:w-72"
         fill="none"
       >
         <path
@@ -408,10 +412,9 @@ export function HeroBackgroundArtwork() {
         />
         <path
           d="M 42 295 C 95 270, 145 245, 205 205"
-          stroke="#C5A678"
+          stroke="#A66B52"
           strokeWidth="0.9"
         />
-        {/* Delicate Botanical Leaves (contour line-art) */}
         <path
           d="M 55 245 C 25 220, 28 185, 65 180 C 75 205, 72 230, 55 245 Z"
           stroke="currentColor"
@@ -429,26 +432,25 @@ export function HeroBackgroundArtwork() {
         />
         <path
           d="M 118 258 C 148 232, 185 236, 195 268 C 168 278, 138 272, 118 258 Z"
-          stroke="#C5A678"
+          stroke="#A66B52"
           strokeWidth="0.9"
         />
-        {/* Engraved Calla / Garden Blossom Silhouette */}
         <path
           d="M 178 68 C 195 22, 245 18, 255 58 C 232 82, 198 84, 178 68 Z"
-          stroke="#F7F4EA"
+          stroke="#493C32"
           strokeWidth="1.1"
         />
         <path
           d="M 205 205 C 238 178, 275 190, 265 224 C 240 232, 215 222, 205 205 Z"
-          stroke="#F7F4EA"
+          stroke="#493C32"
           strokeWidth="1"
         />
       </svg>
 
-      {/* Fine-Line Botanical Engraving — Bottom Right (mirrored & inverted) */}
+      {/* Fine-Line Botanical Engraving — Bottom Right */}
       <svg
         viewBox="0 0 320 420"
-        className="absolute -bottom-8 -right-10 h-72 w-56 rotate-180 text-[#E5D9C5] opacity-[0.16] sm:bottom-0 sm:right-0 sm:h-96 sm:w-72"
+        className="absolute -bottom-8 -right-10 h-72 w-56 rotate-180 text-[#788267] opacity-[0.22] sm:bottom-0 sm:right-0 sm:h-96 sm:w-72"
         fill="none"
       >
         <path
@@ -458,7 +460,7 @@ export function HeroBackgroundArtwork() {
         />
         <path
           d="M 42 295 C 95 270, 145 245, 205 205"
-          stroke="#C5A678"
+          stroke="#A66B52"
           strokeWidth="0.9"
         />
         <path
@@ -478,13 +480,13 @@ export function HeroBackgroundArtwork() {
         />
         <path
           d="M 178 68 C 195 22, 245 18, 255 58 C 232 82, 198 84, 178 68 Z"
-          stroke="#F7F4EA"
+          stroke="#493C32"
           strokeWidth="1.1"
         />
       </svg>
 
-      {/* Subtle Diamond Accent Points */}
-      <div className="absolute left-1/2 top-8 h-2 w-2 -translate-x-1/2 rotate-45 border border-[#C5A678]/45 sm:top-12" />
+      {/* Subtle Diamond Accent Point */}
+      <div className="absolute left-1/2 top-8 h-2 w-2 -translate-x-1/2 rotate-45 border border-[#A66B52]/55 sm:top-12" />
     </div>
   );
 }

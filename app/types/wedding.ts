@@ -42,6 +42,7 @@ export interface GuestWithRelations {
   id: string;
   full_name: string;
   day_invited: DayInvited;
+  day1_time: string | null;
   email: string | null;
   phone: string | null;
   table_assignment: string | null;
@@ -71,6 +72,7 @@ export interface LookupAccessCardResult {
   guest_id: string | null;
   full_name: string | null;
   day_invited: DayInvited | null;
+  day1_time: string | null;
   table_assignment: string | null;
   party_size: number | null;
   rsvp_status: RsvpStatus | null;

@@ -370,6 +370,9 @@ export function CheckInConsole({
                       </div>
                       <span className="rounded-full border border-[#DFD5C5] bg-[#FAF6EE] px-3.5 py-1 text-xs font-medium text-[#6B5233]">
                         Invited: {lookupResult.day_invited}
+                        {lookupResult.day_invited === "Day 1" && lookupResult.day1_time
+                          ? ` • ${lookupResult.day1_time}`
+                          : ""}
                       </span>
                     </div>
 

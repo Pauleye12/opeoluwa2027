@@ -58,6 +58,7 @@ interface GuestFormState {
   id?: string;
   full_name: string;
   day_invited: DayInvited;
+  day1_time: string;
   rsvp_status: RsvpStatus;
   table_assignment: string;
   party_size: number;
@@ -67,9 +68,12 @@ interface GuestFormState {
   notes: string;
 }
 
+const DAY1_TIME_SLOTS = ["12:00 PM", "2:00 PM"];
+
 const emptyGuestForm: GuestFormState = {
   full_name: "",
   day_invited: "Both",
+  day1_time: "",
   rsvp_status: "pending",
   table_assignment: "",
   party_size: 1,
@@ -325,6 +329,7 @@ export default function Admin() {
       id: g.id,
       full_name: g.full_name,
       day_invited: g.day_invited,
+      day1_time: g.day1_time ?? (g.day_invited === "Day 1" ? "12:00 PM" : ""),
       rsvp_status: g.rsvp_status,
       table_assignment: g.table_assignment ?? "",
       party_size: g.party_size ?? 1,
@@ -348,6 +353,10 @@ export default function Admin() {
           .update({
             full_name: guestForm.full_name.trim(),
             day_invited: guestForm.day_invited,
+            day1_time:
+              guestForm.day_invited === "Day 1"
+                ? guestForm.day1_time.trim() || null
+                : null,
             rsvp_status: guestForm.rsvp_status,
             table_assignment: guestForm.table_assignment.trim() || null,
             party_size: Math.max(1, Number(guestForm.party_size) || 1),
@@ -363,6 +372,10 @@ export default function Admin() {
         const { error } = await supabase.rpc("create_guest_with_card", {
           p_full_name: guestForm.full_name.trim(),
           p_day_invited: guestForm.day_invited,
+          p_day1_time:
+            guestForm.day_invited === "Day 1"
+              ? guestForm.day1_time.trim() || null
+              : null,
           p_rsvp_status: guestForm.rsvp_status,
           p_email: guestForm.email.trim() || null,
           p_phone: guestForm.phone.trim() || null,
@@ -1006,9 +1019,15 @@ export default function Admin() {
                                   )}
                                 </td>
                                 <td className="px-1 py-3.5 text-center">
-                                  <span className=" py-0.5 text-[11px] font-medium text-[#6B5233]">
+                                  <span className="py-0.5 text-[11px] font-medium text-[#6B5233]">
                                     {guest.day_invited}
                                   </span>
+                                  {guest.day_invited === "Day 1" &&
+                                    guest.day1_time && (
+                                      <p className="text-[10px] text-[#8C6D46]">
+                                        {guest.day1_time}
+                                      </p>
+                                    )}
                                 </td>
                                 <td className="px-3 py-3.5">
                                   <select
@@ -1507,25 +1526,72 @@ export default function Admin() {
               className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
             />
           </div>
-
-          <div>
-            <label className="block text-xs font-medium text-[#55514B]">
-              Day Invited For *
-            </label>
-            <select
-              value={guestForm.day_invited}
-              onChange={(e) =>
-                setGuestForm({
-                  ...guestForm,
-                  day_invited: e.target.value as DayInvited,
-                })
-              }
-              className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
-            >
-              <option value="Day 1">Day 1</option>
-              <option value="Day 2">Day 2</option>
-              <option value="Both">Both</option>
-            </select>
+          <div className="w-full grid grid-cols-2 gap-3 items-center justify-between">
+            <div>
+              <label className="block text-xs font-medium text-[#55514B]">
+                Day Invited For *
+              </label>
+              <select
+                value={guestForm.day_invited}
+                onChange={(e) => {
+                  const nextDay = e.target.value as DayInvited;
+                  setGuestForm({
+                    ...guestForm,
+                    day_invited: nextDay,
+                    day1_time:
+                      nextDay === "Day 1"
+                        ? guestForm.day1_time || "12:00 PM"
+                        : "",
+                  });
+                }}
+                className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
+              >
+                <option value="Day 1">Day 1</option>
+                <option value="Day 2">Day 2</option>
+                <option value="Both">Both</option>
+              </select>
+            </div>
+            {guestForm.day_invited === "Day 1" && (
+              <div>
+                <label className="block text-xs font-medium text-[#55514B]">
+                  Day 1 Time (12 PM – 2 PM) *
+                </label>
+                <select
+                  required
+                  value={guestForm.day1_time || "12:00 PM"}
+                  onChange={(e) =>
+                    setGuestForm({
+                      ...guestForm,
+                      day1_time: e.target.value,
+                    })
+                  }
+                  className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
+                >
+                  {DAY1_TIME_SLOTS.map((slot) => (
+                    <option key={slot} value={slot}>
+                      {slot}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div>
+              <label className="block text-xs font-medium text-[#55514B]">
+                Table Assignment
+              </label>
+              <input
+                type="text"
+                value={guestForm.table_assignment}
+                onChange={(e) =>
+                  setGuestForm({
+                    ...guestForm,
+                    table_assignment: e.target.value,
+                  })
+                }
+                placeholder="e.g. VIP 2"
+                className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
+              />
+            </div>
           </div>
 
           {/*
