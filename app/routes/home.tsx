@@ -5,10 +5,11 @@ import { RSVPPage } from "~/components/RSVPPage";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Opeoluwa & Obademilade — Ope 2027" },
+    { title: "Opeoluwa & Obademilade — #TheRoyalO" },
     {
       name: "description",
-      content: "Together with their families, Opeoluwa & Obademilade invite you.",
+      content:
+        "Together with their families, Opeoluwa & Obademilade invite you.",
     },
   ];
 }

@@ -43,7 +43,7 @@ import type {
 } from "~/types/wedding";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Admin Dashboard — Ope 2027" }];
+  return [{ title: "Admin Dashboard — #TheRoyalO" }];
 }
 
 type AdminTab =
