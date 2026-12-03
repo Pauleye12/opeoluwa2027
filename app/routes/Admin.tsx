@@ -56,7 +56,8 @@ type AdminTab =
 
 interface GuestFormState {
   id?: string;
-  full_name: string;
+  first_name: string;
+  last_name: string;
   day_invited: DayInvited;
   day1_time: string;
   rsvp_status: RsvpStatus;
@@ -71,7 +72,8 @@ interface GuestFormState {
 const DAY1_TIME_SLOTS = ["12:00 PM", "2:00 PM"];
 
 const emptyGuestForm: GuestFormState = {
-  full_name: "",
+  first_name: "",
+  last_name: "",
   day_invited: "Both",
   day1_time: "",
   rsvp_status: "pending",
@@ -325,9 +327,13 @@ export default function Admin() {
   };
 
   const openEditGuest = (g: GuestWithRelations) => {
+    const parts = g.full_name.trim().split(/\s+/);
+    const first_name = parts[0] ?? "";
+    const last_name = parts.slice(1).join(" ");
     setGuestForm({
       id: g.id,
-      full_name: g.full_name,
+      first_name,
+      last_name,
       day_invited: g.day_invited,
       day1_time: g.day1_time ?? (g.day_invited === "Day 1" ? "12:00 PM" : ""),
       rsvp_status: g.rsvp_status,
@@ -343,7 +349,13 @@ export default function Admin() {
 
   const handleSaveGuest = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!guestForm.full_name.trim()) return;
+    const combinedFullName = [
+      guestForm.first_name.trim(),
+      guestForm.last_name.trim(),
+    ]
+      .filter(Boolean)
+      .join(" ");
+    if (!combinedFullName) return;
     setSavingGuest(true);
 
     try {
@@ -351,7 +363,7 @@ export default function Admin() {
         const { error } = await supabase
           .from("guests")
           .update({
-            full_name: guestForm.full_name.trim(),
+            full_name: combinedFullName,
             day_invited: guestForm.day_invited,
             day1_time:
               guestForm.day_invited === "Day 1"
@@ -370,7 +382,7 @@ export default function Admin() {
         notify("ok", "Guest record updated.");
       } else {
         const { error } = await supabase.rpc("create_guest_with_card", {
-          p_full_name: guestForm.full_name.trim(),
+          p_full_name: combinedFullName,
           p_day_invited: guestForm.day_invited,
           p_day1_time:
             guestForm.day_invited === "Day 1"
@@ -975,6 +987,9 @@ export default function Admin() {
                             Table
                           </th>
                           <th className="px-4 py-3.5 font-medium text-center">
+                            Kids
+                          </th>
+                          <th className="px-4 py-3.5 font-medium text-center">
                             Access Code
                           </th>
                           <th className="px-4 py-3.5 font-medium text-center">
@@ -989,7 +1004,7 @@ export default function Admin() {
                         {filteredGuests.length === 0 ? (
                           <tr>
                             <td
-                              colSpan={7}
+                              colSpan={8}
                               className="px-5 py-10 text-center text-xs text-[#8A837A]"
                             >
                               No guests match the current filter.
@@ -1053,6 +1068,18 @@ export default function Admin() {
                                 </td>
                                 <td className="px-4 py-3.5 text-[#55514B] text-center ">
                                   {guest.table_assignment || "—"}
+                                </td>
+                                <td className="px-4 py-3.5 text-center text-[#55514B]">
+                                  {guest.day_invited === "Day 1" ? (
+                                    <span className="text-[11px] text-[#8A837A]">
+                                      Nil
+                                    </span>
+                                  ) : guest.kids !== null &&
+                                    guest.kids !== undefined ? (
+                                    guest.kids
+                                  ) : (
+                                    "—"
+                                  )}
                                 </td>
                                 <td className="px-4 py-3.5">
                                   {activeCard ? (
@@ -1511,20 +1538,37 @@ export default function Admin() {
         title={guestForm.id ? "Edit Guest Record" : "Add Wedding Guest"}
       >
         <form onSubmit={handleSaveGuest} className="space-y-4">
-          <div>
-            <label className="block text-xs font-medium text-[#55514B]">
-              Full Name *
-            </label>
-            <input
-              type="text"
-              required
-              value={guestForm.full_name}
-              onChange={(e) =>
-                setGuestForm({ ...guestForm, full_name: e.target.value })
-              }
-              placeholder="e.g. Chidi & Amaka Nwosu"
-              className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
-            />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-[#55514B]">
+                First Name *
+              </label>
+              <input
+                type="text"
+                required
+                value={guestForm.first_name}
+                onChange={(e) =>
+                  setGuestForm({ ...guestForm, first_name: e.target.value })
+                }
+                placeholder="e.g. Chidi"
+                className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#55514B]">
+                Last Name *
+              </label>
+              <input
+                type="text"
+                required
+                value={guestForm.last_name}
+                onChange={(e) =>
+                  setGuestForm({ ...guestForm, last_name: e.target.value })
+                }
+                placeholder="e.g. Nwosu"
+                className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
+              />
+            </div>
           </div>
           <div className="w-full grid grid-cols-2 gap-3 items-center justify-between">
             <div>

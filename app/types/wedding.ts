@@ -47,6 +47,7 @@ export interface GuestWithRelations {
   phone: string | null;
   table_assignment: string | null;
   party_size: number;
+  kids: number | null;
   rsvp_status: RsvpStatus;
   dietary_notes: string | null;
   notes: string | null;

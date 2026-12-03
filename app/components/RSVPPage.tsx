@@ -24,7 +24,8 @@ const SLIDESHOW_IMAGES = [
 
 export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
   const [slideIndex, setSlideIndex] = useState(0);
-  const [guestName, setGuestName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [checking, setChecking] = useState(false);
   const [matchedGuest, setMatchedGuest] = useState<VerifyRsvpResult | null>(
     null,
@@ -56,7 +57,9 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = guestName.trim();
+    const trimmed = [firstName.trim(), lastName.trim()]
+      .filter(Boolean)
+      .join(" ");
     if (!trimmed) return;
 
     if (!isSupabaseConfigured) {
@@ -155,7 +158,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
 
         {/* Bottom Location / Subtitle */}
         <p className="relative z-10 font-serif text-xs uppercase tracking-[0.32em] text-[#788267] sm:text-sm">
-          Two Days of Celebration
+          Lagos, Nigeria
         </p>
       </section>
 
@@ -230,22 +233,41 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
                 </p>
               </div>
 
-              <div>
-                <label
-                  htmlFor="rsvp-guest-name"
-                  className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#788267]"
-                >
-                  Guest Full Name
-                </label>
-                <input
-                  id="rsvp-guest-name"
-                  type="text"
-                  required
-                  value={guestName}
-                  onChange={(e) => setGuestName(e.target.value)}
-                  placeholder="Enter your full name"
-                  className="mt-1.5 w-full rounded-xl border border-[#D6A18A] bg-white px-4 py-3 text-sm text-[#493C32] placeholder:text-[#493C32]/40 focus:border-[#A66B52] focus:outline-none"
-                />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="rsvp-first-name"
+                    className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#788267]"
+                  >
+                    First Name
+                  </label>
+                  <input
+                    id="rsvp-first-name"
+                    type="text"
+                    required
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="First name"
+                    className="mt-1.5 w-full rounded-xl border border-[#D6A18A] bg-white px-4 py-3 text-sm text-[#493C32] placeholder:text-[#493C32]/40 focus:border-[#A66B52] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="rsvp-last-name"
+                    className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#788267]"
+                  >
+                    Last Name
+                  </label>
+                  <input
+                    id="rsvp-last-name"
+                    type="text"
+                    required
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    placeholder="Last name"
+                    className="mt-1.5 w-full rounded-xl border border-[#D6A18A] bg-white px-4 py-3 text-sm text-[#493C32] placeholder:text-[#493C32]/40 focus:border-[#A66B52] focus:outline-none"
+                  />
+                </div>
               </div>
 
               {errorMsg && (
@@ -256,7 +278,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
 
               <button
                 type="submit"
-                disabled={checking || !guestName.trim()}
+                disabled={checking || !firstName.trim() || !lastName.trim()}
                 className="w-full rounded-full bg-[#A66B52] py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F6F0E6] transition hover:bg-[#8F5942] disabled:opacity-50"
               >
                 {checking ? "Checking Guest List..." : "Continue"}
