@@ -22,7 +22,7 @@ export default function Home() {
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#F6F0E6]">
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#F7F3E9]">
       {/* RSVP Page Content revealed after opening */}
       <RSVPPage onReplayOpening={handleReplay} />
 
