@@ -3,7 +3,10 @@ import { Link } from "react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, RotateCcw, X, XCircle } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "~/lib/supabase";
+import { GuestAccessCardOverlay } from "~/components/GuestAccessCardOverlay";
 import type { DayInvited, RsvpStatus } from "~/types/wedding";
+
+const RSVP_STORAGE_KEY = "ope2027_rsvp_guest";
 
 interface RSVPPageProps {
   onReplayOpening?: () => void;
@@ -15,6 +18,8 @@ interface VerifyRsvpResult {
   day_invited: DayInvited | null;
   day1_time: string | null;
   rsvp_status: RsvpStatus | null;
+  access_code: string | null;
+  qr_token: string | null;
 }
 
 const SLIDESHOW_IMAGES = [
@@ -30,8 +35,29 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
   const [matchedGuest, setMatchedGuest] = useState<VerifyRsvpResult | null>(
     null,
   );
+  const [accessCode, setAccessCode] = useState<string | null>(null);
+  const [qrToken, setQrToken] = useState<string | null>(null);
   const [notFoundModalOpen, setNotFoundModalOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Restore persisted RSVP confirmation from localStorage
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(RSVP_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as VerifyRsvpResult;
+      if (parsed?.matched && parsed.guest_name) {
+        setMatchedGuest(parsed);
+        setAccessCode(parsed.access_code ?? null);
+        setQrToken(parsed.qr_token ?? null);
+        const parts = parsed.guest_name.trim().split(/\s+/);
+        setFirstName(parts[0] ?? "");
+        setLastName(parts.slice(1).join(" "));
+      }
+    } catch {
+      // Ignore malformed localStorage entries
+    }
+  }, []);
 
   // Automatic smooth slideshow
   useEffect(() => {
@@ -70,6 +96,8 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
     setChecking(true);
     setErrorMsg(null);
     setMatchedGuest(null);
+    setAccessCode(null);
+    setQrToken(null);
 
     try {
       const { data, error } = await supabase.rpc("verify_guest_rsvp_name", {
@@ -87,6 +115,21 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
 
       if (row?.matched) {
         setMatchedGuest(row);
+        setAccessCode(row.access_code ?? null);
+        setQrToken(row.qr_token ?? null);
+        try {
+          window.localStorage.setItem(
+            RSVP_STORAGE_KEY,
+            JSON.stringify({
+              ...row,
+              access_code: row.access_code ?? null,
+              qr_token: row.qr_token ?? null,
+              persisted_at: new Date().toISOString(),
+            }),
+          );
+        } catch {
+          // Ignore storage quota errors
+        }
       } else {
         setNotFoundModalOpen(true);
       }
@@ -116,20 +159,20 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
         <HeroBackgroundArtwork />
 
         {/* Top Tag */}
-        <p className="relative z-10 font-serif text-xs font-semibold uppercase tracking-[0.34em] text-muted-green sm:text-sm">
+        <p className="relative z-10  text-xs font-semibold uppercase tracking-[0.34em] text-muted-green sm:text-sm">
           #TheRoyalO
         </p>
 
         {/* Center Crest & Names */}
         <div className="relative z-10 my-auto flex flex-col items-center py-8">
           {/* Filigree Oval Monogram Crest */}
-          <div className="relative flex h-44 w-36 items-center justify-center rounded-[50%] border-2 border-antique-gold bg-ivory shadow-[0_18px_45px_rgba(23,75,58,0.12)] ring-4 ring-antique-gold/25 sm:h-52 sm:w-40">
-            <div className="flex h-[88%] w-[86%] items-center justify-center rounded-[50%] border border-muted-green/35">
+          <div className="relative flex h-44 w-36 items-center justify-center rounded-[50%] border-2 border-antique-gold bg-muted-green shadow-[0_18px_45px_rgba(23,75,58,0.12)] ring-4 ring-antique-gold/25 sm:h-52 sm:w-40">
+            <div className="flex h-[88%] w-[86%] items-center justify-center rounded-[50%] border border-ivory/35">
               <span
-                className="text-4xl font-bold text-emerald sm:text-5xl"
+                className="text-4xl font-bold text-emerald sm:text-5xl px-3 flex justify-center items-center "
                 style={{ fontFamily: "'Great Vibes', cursive" }}
               >
-                O&amp;O
+                <img className="object-center" src="/logo.png" alt="" />
               </span>
             </div>
           </div>
@@ -143,7 +186,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
             Obademilade
           </h1>
 
-          <p className="mt-4 font-serif text-sm font-extrabold uppercase tracking-[0.28em] text-dark-brown sm:text-base">
+          <p className="mt-4 text-sm font-extrabold uppercase tracking-[0.28em] text-dark-brown sm:text-base">
             Are Getting Married
           </p>
 
@@ -282,41 +325,69 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
                 {checking ? "Checking Guest List..." : "Continue"}
               </button>
             </form>
-
-            {/* Simple Success Message when name matches */}
-            <AnimatePresence>
-              {matchedGuest?.matched && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="mt-5 flex items-start gap-3 rounded-2xl border border-muted-green/40 bg-muted-green/10 p-4 text-dark-brown"
-                >
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-muted-green" />
-                  <div>
-                    <p className="text-sm font-semibold text-muted-green">
-                      Welcome, {matchedGuest.guest_name}!
-                    </p>
-                    <p className="mt-1 text-xs text-dark-brown/85">
-                      Your name is confirmed on our guest list
-                      {matchedGuest.day_invited
-                        ? ` (${
-                            matchedGuest.day_invited === "Both"
-                              ? "Day 1 & Day 2"
-                              : matchedGuest.day_invited === "Day 1" &&
-                                  matchedGuest.day1_time
-                                ? `Day 1 • ${matchedGuest.day1_time}`
-                                : matchedGuest.day_invited
-                          })`
-                        : ""}
-                      .
-                    </p>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
           </div>
         </div>
+
+        {/* Success Message & Prefilled Access Card when name matches */}
+        <AnimatePresence>
+          {matchedGuest?.matched &&
+            matchedGuest.guest_name &&
+            matchedGuest.day_invited && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="mt-5"
+              >
+                <div className="flex items-start justify-between gap-3 rounded-2xl border border-muted-green/40 bg-muted-green/10 p-4 text-dark-brown">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-muted-green" />
+                    <div>
+                      <p className="text-sm font-semibold text-muted-green">
+                        Welcome, {matchedGuest.guest_name}!
+                      </p>
+                      <p className="mt-1 text-xs text-dark-brown/85">
+                        Your name is confirmed on our guest list (
+                        {matchedGuest.day_invited === "Both"
+                          ? "April 1st & 3rd, 2027"
+                          : matchedGuest.day_invited === "Day 1" &&
+                              matchedGuest.day1_time
+                            ? `April 1st • ${matchedGuest.day1_time}`
+                            : `April 3rd, 2027`}
+                        ).
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMatchedGuest(null);
+                      setAccessCode(null);
+                      setQrToken(null);
+                      setFirstName("");
+                      setLastName("");
+                      try {
+                        window.localStorage.removeItem(RSVP_STORAGE_KEY);
+                      } catch {
+                        // ignore
+                      }
+                    }}
+                    className="shrink-0 text-[11px] font-medium text-muted-green underline hover:text-emerald"
+                  >
+                    Clear
+                  </button>
+                </div>
+
+                <GuestAccessCardOverlay
+                  guestName={matchedGuest.guest_name}
+                  dayInvited={matchedGuest.day_invited}
+                  day1Time={matchedGuest.day1_time}
+                  accessCode={accessCode ?? matchedGuest.access_code}
+                  qrToken={qrToken ?? matchedGuest.qr_token}
+                />
+              </motion.div>
+            )}
+        </AnimatePresence>
 
         {/* Footer Actions */}
         {/* <div className="mt-10 flex flex-wrap items-center justify-center gap-3">

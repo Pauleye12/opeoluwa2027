@@ -5,4 +5,5 @@ export default [
   route("login", "routes/login.tsx"),
   route("admin", "routes/Admin.tsx"),
   route("checkin", "routes/checkin.tsx"),
+  route("April1", "routes/April1.tsx"),
 ] satisfies RouteConfig;

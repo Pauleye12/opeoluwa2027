@@ -118,10 +118,10 @@ export function InvitationOpening({ onOpened }: InvitationOpeningProps) {
                 {/* Inner embossed antique gold ring */}
                 <div className="flex h-[78%] w-[78%] items-center justify-center rounded-full border border-[#C5A15B]/75">
                   <span
-                    className="text-2xl font-bold tracking-wider text-[#F7F3E9] sm:text-3xl"
+                    className="text-2xl font-bold tracking-wider text-ivory sm:text-3xl px-2 flex justify-center items-center"
                     style={{ fontFamily: "'Great Vibes', cursive" }}
                   >
-                    O&amp;O
+                    <img className="object-center  " src="/logo.png" alt="" />
                   </span>
                 </div>
               </div>
@@ -132,7 +132,7 @@ export function InvitationOpening({ onOpened }: InvitationOpeningProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4, delay: 0.15 }}
-              className="pointer-events-none absolute bottom-10 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.38em] text-[#392F25] sm:bottom-12 sm:text-xs"
+              className="pointer-events-none absolute bottom-10 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.38em] text-dark-brown sm:bottom-12 sm:text-xs"
             >
               Tap the seal to open
             </motion.p>
@@ -182,13 +182,7 @@ function LuxuryFlapPattern({ side }: { side: "left" | "right" }) {
               strokeWidth="0.65"
               strokeOpacity="0.22"
             />
-            <circle
-              cx="22"
-              cy="22"
-              r="1.4"
-              fill="#28634D"
-              fillOpacity="0.18"
-            />
+            <circle cx="22" cy="22" r="1.4" fill="#28634D" fillOpacity="0.18" />
           </pattern>
         </defs>
 
