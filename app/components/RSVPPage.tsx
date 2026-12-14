@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, RotateCcw, X, XCircle } from "lucide-react";
+import { CheckCircle2, X, XCircle } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "~/lib/supabase";
 import { GuestAccessCardOverlay } from "~/components/GuestAccessCardOverlay";
 import type { DayInvited, RsvpStatus } from "~/types/wedding";
@@ -38,6 +38,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
   const [accessCode, setAccessCode] = useState<string | null>(null);
   const [qrToken, setQrToken] = useState<string | null>(null);
   const [notFoundModalOpen, setNotFoundModalOpen] = useState(false);
+  const [declinedModalOpen, setDeclinedModalOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Restore persisted RSVP confirmation from localStorage
@@ -46,7 +47,11 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
       const raw = window.localStorage.getItem(RSVP_STORAGE_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw) as VerifyRsvpResult;
-      if (parsed?.matched && parsed.guest_name) {
+      if (
+        parsed?.matched &&
+        parsed.guest_name &&
+        parsed.rsvp_status === "confirmed"
+      ) {
         setMatchedGuest(parsed);
         setAccessCode(parsed.access_code ?? null);
         setQrToken(parsed.qr_token ?? null);
@@ -70,7 +75,10 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
   // Close not-found modal on Escape
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setNotFoundModalOpen(false);
+      if (e.key === "Escape") {
+        setNotFoundModalOpen(false);
+        setDeclinedModalOpen(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -81,8 +89,12 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
     el?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const response = (e.nativeEvent as SubmitEvent)
+      .submitter as HTMLButtonElement | null;
+    const rsvpStatus: RsvpStatus =
+      response?.value === "declined" ? "declined" : "confirmed";
     const trimmed = [firstName.trim(), lastName.trim()]
       .filter(Boolean)
       .join(" ");
@@ -100,8 +112,9 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
     setQrToken(null);
 
     try {
-      const { data, error } = await supabase.rpc("verify_guest_rsvp_name", {
+      const { data, error } = await supabase.rpc("respond_to_guest_rsvp", {
         p_full_name: trimmed,
+        p_rsvp_status: rsvpStatus,
       });
 
       if (error) {
@@ -114,6 +127,15 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
         : undefined;
 
       if (row?.matched) {
+        if (rsvpStatus === "declined") {
+          try {
+            window.localStorage.removeItem(RSVP_STORAGE_KEY);
+          } catch {
+            // Ignore storage errors
+          }
+          setDeclinedModalOpen(true);
+          return;
+        }
         setMatchedGuest(row);
         setAccessCode(row.access_code ?? null);
         setQrToken(row.qr_token ?? null);
@@ -320,9 +342,19 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
               <button
                 type="submit"
                 disabled={checking || !firstName.trim() || !lastName.trim()}
-                className="w-full rounded-full bg-emerald py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-ivory transition hover:bg-muted-green disabled:opacity-50"
+                className="w-full rounded-full bg-emerald py-3 text-xs font-semibold tracking-[0.2em] text-ivory transition hover:bg-muted-green disabled:opacity-50"
               >
-                {checking ? "Checking Guest List..." : "Continue"}
+                {checking ? "Checking Guest List..." : "Yes, I will be there"}
+              </button>
+              <button
+                type="submit"
+                value="declined"
+                disabled={checking || !firstName.trim() || !lastName.trim()}
+                className="w-full rounded-full border border-antique-gold bg-ivory py-3 text-xs font-semibold  tracking-[0.12em] text-muted-green transition hover:bg-[#EFE9DA] disabled:opacity-50"
+              >
+                {checking
+                  ? "Checking Guest List..."
+                  : "No, I will not be available"}
               </button>
             </form>
           </div>
@@ -331,6 +363,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
         {/* Success Message & Prefilled Access Card when name matches */}
         <AnimatePresence>
           {matchedGuest?.matched &&
+            matchedGuest.rsvp_status === "confirmed" &&
             matchedGuest.guest_name &&
             matchedGuest.day_invited && (
               <motion.div
@@ -458,6 +491,56 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
                 className="mt-6 w-full rounded-full bg-emerald py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-ivory transition hover:bg-muted-green"
               >
                 Try Again
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* DECLINED RSVP MODAL */}
+      <AnimatePresence>
+        {declinedModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setDeclinedModalOpen(false)}
+              className="fixed inset-0 bg-dark-brown/60 backdrop-blur-xs"
+            />
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="RSVP declined"
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              className="relative z-10 w-full max-w-sm rounded-3xl border border-antique-gold/70 bg-ivory p-7 text-center text-dark-brown shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setDeclinedModalOpen(false)}
+                aria-label="Close modal"
+                className="absolute right-4 top-4 rounded-full p-1.5 text-dark-brown/70 hover:bg-antique-gold/20"
+              >
+                <X className="h-4 w-4" />
+              </button>
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-antique-gold/20 text-emerald">
+                <CheckCircle2 className="h-6 w-6" />
+              </div>
+              <h3 className="font-serif text-2xl font-semibold text-muted-green">
+                RSVP received
+              </h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-dark-brown/85">
+                We are sorry you will not be available to join us in our
+                celebration, but we appreciate the thoughts.
+              </p>
+              <button
+                type="button"
+                onClick={() => setDeclinedModalOpen(false)}
+                className="mt-6 w-full rounded-full bg-emerald py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-ivory transition hover:bg-muted-green"
+              >
+                Close
               </button>
             </motion.div>
           </div>
