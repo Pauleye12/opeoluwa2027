@@ -57,12 +57,12 @@ const GALLERY_IMAGES = [
     caption: "The beginning of a beautiful new chapter.",
     location: "Together in love",
   },
-  {
-    src: "/photo5.jpeg",
-    title: "The sweetest beginning",
-    caption: "A little joy, a lifetime of memories.",
-    location: "The Royal O",
-  },
+  // {
+  //   src: "/photo5.jpeg",
+  //   title: "The sweetest beginning",
+  //   caption: "A little joy, a lifetime of memories.",
+  //   location: "The Royal O",
+  // },
   {
     src: "/photo6.jpeg",
     title: "Love, in every detail",
@@ -275,10 +275,14 @@ function PetalMotif({
       strokeWidth="1.4"
       className={`pointer-events-none select-none ${className}`}
       aria-hidden="true"
-      animate={shouldReduceMotion ? { opacity: 0.65 } : {
-        y: [0, -driftY, 0],
-        rotate: [0, rotateTo, 0],
-      }}
+      animate={
+        shouldReduceMotion
+          ? { opacity: 0.65 }
+          : {
+              y: [0, -driftY, 0],
+              rotate: [0, rotateTo, 0],
+            }
+      }
       transition={{
         duration,
         repeat: Infinity,
@@ -779,7 +783,7 @@ export default function April1() {
 
           <a
             href="#our-story"
-            className="inline-flex items-center gap-3 mt-14 border border-white/60 px-7 py-3 uppercase text-[10px] tracking-[0.25em] hover:bg-white hover:text-[#5A4935] transition-all duration-500"
+            className="inline-flex items-center gap-3 mt-14 border border-[#8B6B3D]/60 px-7 py-3 uppercase text-[10px] tracking-[0.25em] hover:scale-105 hover:text-[#5A4935] transition-all duration-500 bg-white text-gray-800 font-semibold animate-bounce "
           >
             Explore our celebration
             <span>↓</span>
@@ -915,10 +919,10 @@ export default function April1() {
                   02 · The Venue
                 </span>
                 <h3 className="mt-5 font-serif text-3xl text-[#8B6B3D]">
-                  A garden gathering
+                  Baywater Park Event Center
                 </h3>
                 <img
-                  className="mt-5 aspect-[16/8] w-full rounded-2xl object-cover"
+                  className="mt-5 aspect-16/8 w-full rounded-2xl object-cover"
                   src="/location1.jpeg"
                   alt="The wedding venue"
                 />
@@ -1072,7 +1076,7 @@ export default function April1() {
       {/* ==========================================
           GIFTING
       ========================================== */}
-      <section className="relative isolate overflow-hidden bg-[#F6EFE2] px-6 py-24">
+      {/* <section className="relative isolate overflow-hidden bg-[#F6EFE2] px-6 py-24">
         <BotanicalFlowerIcon className="pointer-events-none absolute -right-7 bottom-12 hidden h-24 w-24 text-[#C6A66A]/25 sm:block" />
         <BotanicalFlowerIcon className="pointer-events-none absolute -left-6 top-20 hidden h-16 w-16 text-[#C6A66A]/25 sm:block" />
         <motion.div
@@ -1166,7 +1170,7 @@ export default function April1() {
             </div>
           </div>
         </motion.div>
-      </section>
+      </section> */}
 
       {/* ==========================================
           FOOTER
