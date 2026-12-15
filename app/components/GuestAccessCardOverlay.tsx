@@ -10,6 +10,7 @@ interface GuestAccessCardOverlayProps {
   day1Time?: string | null;
   accessCode?: string | null;
   qrToken?: string | null;
+  showMainWebsiteLink?: boolean;
 }
 
 function formatCompactTime(raw?: string | null, fallback = "11am"): string {
@@ -40,6 +41,7 @@ export function GuestAccessCardOverlay({
   day1Time,
   accessCode,
   qrToken,
+  showMainWebsiteLink = true,
 }: GuestAccessCardOverlayProps) {
   const qrCanvasHostRef = useRef<HTMLDivElement>(null);
   const dateTimeText = formatEventDateTime(dayInvited, day1Time);
@@ -208,9 +210,11 @@ export function GuestAccessCardOverlay({
           Download
         </button>
 
-        <Link className="text-sm mt-3 underline " to="/april1">
-          Follow this link to access the main website →
-        </Link>
+        {showMainWebsiteLink && (
+          <Link className="text-sm mt-3 underline " to="/april1">
+            Follow this link to access the main website →
+          </Link>
+        )}
       </div>
     </div>
   );

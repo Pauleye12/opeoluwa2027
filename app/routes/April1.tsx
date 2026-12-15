@@ -4,6 +4,7 @@ import {
   useReducedMotion,
   useScroll,
   useSpring,
+  useTransform,
 } from "framer-motion";
 import {
   ArrowDown,
@@ -19,11 +20,13 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { GuestAccessCardOverlay } from "~/components/GuestAccessCardOverlay";
+import type { DayInvited } from "~/types/wedding";
 
 type RSVPGuest = {
   access_code: string;
   day1_time: string | null;
-  day_invited: string;
+  day_invited: DayInvited;
   guest_name: string;
   matched: boolean;
   persisted_at: string;
@@ -166,7 +169,7 @@ function WeddingCountdown({ time }: { time: string | null }) {
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span
                   key={remaining[unit]}
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={shouldReduceMotion ? undefined : { opacity: 0, y: -10 }}
                   transition={{ duration: shouldReduceMotion ? 0 : 0.22 }}
@@ -369,9 +372,209 @@ function RevealCard({
   );
 }
 
+function AccessCardReveal({ guest }: { guest: RSVPGuest }) {
+  const [progress, setProgress] = useState(0);
+  const scratchCanvasRef = useRef<HTMLCanvasElement>(null);
+  const lastPoint = useRef<{ x: number; y: number } | null>(null);
+  const scratchDistance = useRef(0);
+  const didScratch = useRef(false);
+  const revealed = progress >= 0.72;
+
+  useEffect(() => {
+    const canvas = scratchCanvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+
+    const paintGoldLayer = () => {
+      const bounds = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(bounds.width * ratio);
+      canvas.height = Math.round(bounds.height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const gold = context.createLinearGradient(
+        0,
+        0,
+        bounds.width,
+        bounds.height,
+      );
+      gold.addColorStop(0, "#C7A86D");
+      gold.addColorStop(0.5, "#A8864C");
+      gold.addColorStop(1, "#795B32");
+      context.globalCompositeOperation = "source-over";
+      context.fillStyle = gold;
+      context.fillRect(0, 0, bounds.width, bounds.height);
+    };
+
+    paintGoldLayer();
+    window.addEventListener("resize", paintGoldLayer);
+    return () => window.removeEventListener("resize", paintGoldLayer);
+  }, []);
+
+  return (
+    <section
+      id="access-card"
+      className="relative isolate overflow-hidden bg-[#F1E8D8] px-6 py-24 text-[#392F25]"
+    >
+      <motion.div
+        className="pointer-events-none absolute -right-20 top-8 h-72 w-72 rounded-full bg-[#C6A66A]/10 blur-3xl"
+        animate={{ scale: [0.9, 1.08, 0.9], opacity: [0.4, 0.7, 0.4] }}
+        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.7, ease: "easeOut" }}
+        className="relative z-10 mx-auto max-w-3xl text-center"
+      >
+        <p className="text-xs uppercase tracking-[0.32em] text-[#86693D]">
+          A keepsake for you
+        </p>
+        <motion.h2
+          initial={{ opacity: 0, x: 100 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ amount: 0.25 }}
+          transition={{ duration: 0.75, ease: "easeOut" }}
+          className="mt-3 font-serif text-4xl text-[#392F25] sm:text-5xl"
+        >
+          Your personal access card
+        </motion.h2>
+        <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[#665E50]">
+          Scratch away the gold to reveal your invitation and download your
+          card.
+        </p>
+
+        <div className="relative mx-auto mt-9 max-w-lg">
+          <AnimatePresence>
+            {revealed ? (
+              <motion.div
+                key="access-card"
+                initial={{ opacity: 0, scale: 0.96, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.55, ease: "easeOut" }}
+              >
+                <GuestAccessCardOverlay
+                  guestName={guest.guest_name}
+                  dayInvited={guest.day_invited}
+                  day1Time={guest.day1_time}
+                  accessCode={guest.access_code}
+                  qrToken={guest.qr_token}
+                  showMainWebsiteLink={false}
+                />
+              </motion.div>
+            ) : (
+              <div
+                key="scratch-card"
+                className="relative aspect-[1199/1312] w-full overflow-hidden rounded-[2rem] border border-[#C6A66A]/60 bg-[#8B6B3D] shadow-[0_24px_70px_rgba(65,46,20,0.2)] animate-pulse "
+                onPointerDown={(event) => {
+                  lastPoint.current = { x: event.clientX, y: event.clientY };
+                  didScratch.current = false;
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                }}
+                onPointerMove={(event) => {
+                  const previous = lastPoint.current;
+                  if (!previous) return;
+                  const deltaX = event.clientX - previous.x;
+                  const deltaY = event.clientY - previous.y;
+                  const distance = Math.hypot(deltaX, deltaY);
+                  if (distance > 2) didScratch.current = true;
+                  scratchDistance.current += distance;
+                  lastPoint.current = { x: event.clientX, y: event.clientY };
+                  const bounds = event.currentTarget.getBoundingClientRect();
+                  const context = scratchCanvasRef.current?.getContext("2d");
+                  if (context) {
+                    context.globalCompositeOperation = "destination-out";
+                    context.beginPath();
+                    context.arc(
+                      event.clientX - bounds.left,
+                      event.clientY - bounds.top,
+                      34,
+                      0,
+                      Math.PI * 2,
+                    );
+                    context.fill();
+                    context.globalCompositeOperation = "source-over";
+                    // Progress reflects the amount of card surface scratched, so guests
+                    // can see how close they are to the full reveal.
+                    setProgress(
+                      Math.min(
+                        0.72,
+                        scratchDistance.current /
+                          Math.max(bounds.width * 1.25, 1),
+                      ),
+                    );
+                  }
+                }}
+                onPointerUp={() => {
+                  lastPoint.current = null;
+                }}
+                onPointerCancel={() => {
+                  lastPoint.current = null;
+                }}
+                onClick={() => {
+                  if (didScratch.current) {
+                    didScratch.current = false;
+                    return;
+                  }
+                  setProgress(1);
+                }}
+                style={{ touchAction: "none" }}
+                role="button"
+                tabIndex={0}
+                aria-label="Scratch to reveal your personalized wedding access card"
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setProgress(1);
+                  }
+                }}
+              >
+                <img
+                  src="/access.png"
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
+                  draggable={false}
+                />
+                <canvas
+                  ref={scratchCanvasRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 h-full w-full"
+                />
+                <div className="pointer-events-none absolute inset-4 flex flex-col items-center justify-center rounded-[1.5rem] border border-[#F7F3E9]/30 text-[#F7F3E9]">
+                  <BotanicalFlowerIcon className="mb-5 h-12 w-12 text-[#F7F3E9]/80" />
+                  <span className="font-serif text-3xl italic">
+                    Made just for you
+                  </span>
+                  <span className="mt-3 text-[10px] uppercase tracking-[0.24em] text-white/80">
+                    Scratch anywhere to reveal
+                  </span>
+                  <span className="mt-6 h-1 w-36 overflow-hidden rounded-full bg-white/25">
+                    <span
+                      className="block h-full rounded-full bg-[#F7F3E9] transition-all"
+                      style={{
+                        width: `${Math.min(progress / 0.72, 1) * 100}%`,
+                      }}
+                    />
+                  </span>
+                </div>
+              </div>
+            )}
+          </AnimatePresence>
+        </div>
+        <p className="mt-5 text-xs text-[#86693D]" aria-live="polite">
+          {revealed
+            ? "Your invitation is ready to download."
+            : "Use your finger or mouse to scratch through the card."}
+        </p>
+      </motion.div>
+    </section>
+  );
+}
+
 function WeddingGallery() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isExpanded, setIsExpanded] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
   const activeImage = GALLERY_IMAGES[activeIndex];
 
   const moveBy = (amount: number) => {
@@ -382,12 +585,22 @@ function WeddingGallery() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-[#F7F3E9] px-5 py-24 sm:px-8">
+    <motion.section
+      className="relative overflow-hidden bg-[#F7F3E9] px-5 py-24 sm:px-8"
+      initial={{ opacity: 0, y: 32 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ amount: 0.08 }}
+      transition={{ duration: 0.7, ease: "easeOut" }}
+    >
       <BotanicalFlowerIcon className="pointer-events-none absolute -left-5 top-16 h-20 w-20 text-[#C6A66A]/30" />
       <motion.div
         className="pointer-events-none absolute right-[8%] top-20 text-[#A8864C]/45"
-        animate={{ y: [0, -8, 0], rotate: [0, 8, 0] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        animate={
+          shouldReduceMotion
+            ? { opacity: 0.45 }
+            : { y: [0, -8, 0], rotate: [0, 8, 0] }
+        }
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
       >
         <BotanicalFlowerIcon className="h-12 w-12" />
       </motion.div>
@@ -395,7 +608,7 @@ function WeddingGallery() {
         className="absolute bottom-20 left-[12%] h-7 w-5 text-[#C6A66A]/45"
         driftY={9}
         rotateTo={-12}
-        duration={7.5}
+        duration={3}
       />
 
       <div className="relative z-10 mx-auto max-w-6xl text-center">
@@ -409,16 +622,37 @@ function WeddingGallery() {
           A little piece of paradise
         </p>
 
-        <h2 className="font-serif text-4xl leading-tight text-gray-800 font-semibold md:text-5xl">
+        <motion.h2
+          initial={{ opacity: 0, y: 70 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ amount: 0.25 }}
+          transition={{ duration: 0.75, ease: "easeOut" }}
+          className="font-serif text-4xl leading-tight text-gray-800 font-semibold md:text-5xl"
+        >
           Where nature meets
           <span className="block italic text-[#8B6B3D]">our forever.</span>
-        </h2>
-        <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-[#665E50]">
+        </motion.h2>
+        <motion.p
+          initial={{ opacity: 0, y: 100 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ amount: 0.25 }}
+          transition={{ duration: 0.75, delay: 0.25, ease: "easeOut" }}
+          className="mx-auto mt-4 max-w-lg text-sm leading-7 text-[#665E50]"
+        >
           A few glimpses of the love, laughter, and memories around our
           celebration.
-        </p>
+        </motion.p>
 
-        <div className="relative mx-auto mt-12 h-[450px] max-w-5xl sm:h-[520px] [perspective:1400px]">
+        <motion.div
+          className="relative mx-auto mt-12 h-[450px] max-w-5xl touch-pan-y sm:h-[520px] [perspective:1400px]"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Wedding photo gallery. Swipe to browse photos."
+          onPanEnd={(_, info) => {
+            if (Math.abs(info.offset.x) > 50)
+              moveBy(info.offset.x < 0 ? 1 : -1);
+          }}
+        >
           {GALLERY_IMAGES.map((image, index) => {
             let offset = index - activeIndex;
             if (offset > GALLERY_IMAGES.length / 2) {
@@ -443,7 +677,16 @@ function WeddingGallery() {
                   rotateY: offset * -9,
                   opacity: distance > 2 ? 0 : 1 - distance * 0.13,
                 }}
-                whileHover={offset === 0 ? { y: -5, scale: 1.015 } : undefined}
+                whileHover={
+                  !shouldReduceMotion && offset === 0
+                    ? { y: -5, scale: 1.015 }
+                    : undefined
+                }
+                whileTap={
+                  !shouldReduceMotion && offset === 0
+                    ? { scale: 0.985 }
+                    : undefined
+                }
                 transition={{ type: "spring", stiffness: 180, damping: 24 }}
                 style={{
                   left: "calc(50% - min(38vw, 180px))",
@@ -482,7 +725,7 @@ function WeddingGallery() {
               </motion.button>
             );
           })}
-        </div>
+        </motion.div>
 
         <div className="mx-auto mt-5 flex max-w-md items-center justify-between gap-4">
           <button
@@ -590,12 +833,29 @@ function WeddingGallery() {
           </motion.div>
         )}
       </AnimatePresence>
-    </section>
+    </motion.section>
   );
 }
 
 export default function April1() {
   const navigate = useNavigate();
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const smoothScrollProgress = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 24,
+    restDelta: 0.001,
+  });
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: heroScrollProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroBackgroundY = useTransform(
+    heroScrollProgress,
+    [0, 1],
+    ["0%", "18%"],
+  );
   const [slideIndex, setSlideIndex] = useState(0);
   const [guest, setGuest] = useState<RSVPGuest | null>(null);
   const [isChecking, setIsChecking] = useState(true);
@@ -663,6 +923,7 @@ export default function April1() {
   // 2. Subtle automatic hero background transitions
   // --------------------------------------------------
   useEffect(() => {
+    if (shouldReduceMotion) return;
     const interval = window.setInterval(() => {
       setActiveBackground(
         (current) => (current + 1) % gardenBackgrounds.length,
@@ -670,15 +931,16 @@ export default function April1() {
     }, 7000);
 
     return () => window.clearInterval(interval);
-  }, []);
+  }, [shouldReduceMotion]);
 
   // Automatic smooth slideshow
   useEffect(() => {
+    if (shouldReduceMotion) return;
     const interval = setInterval(() => {
       setSlideIndex((prev) => (prev + 1) % SLIDESHOW_IMAGES.length);
     }, 4500);
     return () => clearInterval(interval);
-  }, []);
+  }, [shouldReduceMotion]);
 
   // Prevent wedding content from flashing before RSVP verification.
   if (isChecking || !guest) {
@@ -695,167 +957,219 @@ export default function April1() {
   }
 
   return (
-    <main className="overflow-hidden bg-[#F7F3E9] text-[#392F25]">
-      {/* ==========================================
+    <main className="overflow-clip bg-[#F7F3E9] text-[#392F25]">
+      <motion.div
+        aria-hidden="true"
+        className="fixed inset-x-0 top-0 z-[100] h-1 origin-left bg-[#C6A66A]"
+        style={{ scaleX: smoothScrollProgress }}
+      />
+      <div className="relative">
+        {/* ==========================================
           HERO SECTION
       ========================================== */}
-      <section className="relative min-h-[90svh] md:min-h-screen flex items-center justify-center overflow-hidden">
-        {/* Background slideshow */}
-        <div className="absolute inset-0">
-          {gardenBackgrounds.map((image, index) => (
-            <div
-              key={image}
-              className="absolute inset-0 bg-cover bg-center transition-opacity duration-[2500ms] ease-in-out"
-              style={{
-                backgroundImage: `url("${image}")`,
-                opacity: activeBackground === index ? 1 : 0,
-              }}
-            />
-          ))}
-
-          {/* Soft overlay for text readability */}
-          <div className="absolute inset-0 bg-black/40" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/5 to-black/55" />
-        </div>
-
-        {/* Subtle drifting petals in hero */}
-        <PetalMotif
-          className="hidden sm:block absolute top-24 left-[12%] z-10 w-4 h-6 text-[#EBD8B3]/45"
-          driftY={12}
-          rotateTo={18}
-          duration={7.5}
-        />
-        <PetalMotif
-          className="hidden sm:block absolute top-40 right-[14%] z-10 w-3.5 h-5 text-[#C6A66A]/45"
-          driftY={9}
-          rotateTo={-16}
-          duration={6.8}
-        />
-        <PetalMotif
-          className="hidden md:block absolute bottom-28 left-[20%] z-10 w-3 h-5 text-white/30"
-          driftY={8}
-          rotateTo={12}
-          duration={8.2}
-        />
-
-        {/* Hero content */}
-        <motion.div
-          initial={{ opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: "easeOut" }}
-          className="relative z-10 mx-auto max-w-4xl px-5 py-24 text-center text-white"
+        <section
+          ref={heroRef}
+          className="sticky top-0 z-0 relative h-[100svh] flex items-center justify-center overflow-hidden"
         >
-          <p className="uppercase tracking-[0.35em] text-xs md:text-sm mb-8 text-[#F7F3E9]">
-            Together with our families
-          </p>
+          {/* Background slideshow */}
+          <motion.div
+            className="absolute -inset-y-[10%] inset-x-0"
+            style={{ y: shouldReduceMotion ? 0 : heroBackgroundY }}
+          >
+            {gardenBackgrounds.map((image, index) => (
+              <div
+                key={image}
+                className="absolute inset-0 bg-cover bg-center transition-opacity duration-[2500ms] ease-in-out"
+                style={{
+                  backgroundImage: `url("${image}")`,
+                  opacity: activeBackground === index ? 1 : 0,
+                }}
+              />
+            ))}
 
-          <div className="flex items-center justify-center gap-4 mb-8 text-[#C6A66A]">
-            <span className="w-12 h-px bg-[#C6A66A]/70" />
-            <WeddingRingsIcon className="w-7 h-5" />
-            <span className="w-12 h-px bg-[#C6A66A]/70" />
-          </div>
+            {/* Soft overlay for text readability */}
+            <div className="absolute inset-0 bg-black/40" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/5 to-black/55" />
+          </motion.div>
 
-          {/* <p className="font-serif italic text-xl md:text-2xl mb-5">
+          {/* Subtle drifting petals in hero */}
+          <PetalMotif
+            className="hidden sm:block absolute top-24 left-[12%] z-10 w-4 h-6 text-[#EBD8B3]/45"
+            driftY={12}
+            rotateTo={18}
+            duration={7.5}
+          />
+          <PetalMotif
+            className="hidden sm:block absolute top-40 right-[14%] z-10 w-3.5 h-5 text-[#C6A66A]/45"
+            driftY={9}
+            rotateTo={-16}
+            duration={6.8}
+          />
+          <PetalMotif
+            className="hidden md:block absolute bottom-28 left-[20%] z-10 w-3 h-5 text-white/30"
+            driftY={8}
+            rotateTo={12}
+            duration={8.2}
+          />
+
+          {/* Hero content */}
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, ease: "easeOut" }}
+            className="relative z-10 mx-auto max-w-4xl px-5 py-24 text-center text-white"
+          >
+            <p className="uppercase tracking-[0.35em] text-xs md:text-sm mb-8 text-[#F7F3E9]">
+              Together with our families
+            </p>
+
+            <div className="flex items-center justify-center gap-4 mb-8 text-[#C6A66A]">
+              <span className="w-12 h-px bg-[#C6A66A]/70" />
+              <WeddingRingsIcon className="w-7 h-5" />
+              <span className="w-12 h-px bg-[#C6A66A]/70" />
+            </div>
+
+            {/* <p className="font-serif italic text-xl md:text-2xl mb-5">
             A beautiful beginning to forever
           </p> */}
 
-          <h1 className="font-serif text-5xl sm:text-6xl md:text-8xl leading-tight tracking-wide">
-            Opeoluwa
-            <span className="block text-3xl md:text-5xl italic my-3 text-[#EBD8B3]">
-              &amp;
-            </span>
-            Obademilade
-          </h1>
+            <h1 className="font-serif text-5xl sm:text-6xl md:text-8xl leading-tight tracking-wide">
+              Opeoluwa
+              <span className="block text-3xl md:text-5xl italic my-3 text-[#EBD8B3]">
+                &amp;
+              </span>
+              Obademilade
+            </h1>
 
-          <div className="w-16 h-px bg-[#C6A66A] mx-auto my-8" />
+            <div className="w-16 h-px bg-[#C6A66A] mx-auto my-8" />
 
-          <p className="uppercase tracking-[0.3em] text-xs md:text-sm">
-            A celebration of love, life &amp; forever
-          </p>
+            <p className="uppercase tracking-[0.3em] text-xs md:text-sm">
+              A celebration of love, life &amp; forever
+            </p>
 
-          <p className="mt-10 font-serif italic text-lg md:text-xl">
-            Welcome, {guest.guest_name}
-          </p>
+            <p className="mt-10 font-serif italic text-lg md:text-xl">
+              Welcome, {guest.guest_name}
+            </p>
 
-          {/* <p className="mt-3 text-xs uppercase tracking-[0.25em] text-white/80">
+            {/* <p className="mt-3 text-xs uppercase tracking-[0.25em] text-white/80">
             We are delighted to have you with us
           </p> */}
 
-          <a
-            href="#our-story"
-            className="inline-flex items-center gap-3 mt-14 border border-[#8B6B3D]/60 px-7 py-3 uppercase text-[10px] tracking-[0.25em] hover:scale-105 hover:text-[#5A4935] transition-all duration-500 bg-white text-gray-800 font-semibold animate-bounce "
-          >
-            Explore our celebration
-            <span>↓</span>
-          </a>
-        </motion.div>
+            <motion.a
+              href="#our-story"
+              onClick={(event) => {
+                event.preventDefault();
+                document.getElementById("our-story")?.scrollIntoView({
+                  behavior: shouldReduceMotion ? "auto" : "smooth",
+                  block: "start",
+                });
+              }}
+              whileHover={
+                shouldReduceMotion ? undefined : { y: -3, scale: 1.025 }
+              }
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+              className="inline-flex items-center gap-3 mt-14 border border-[#8B6B3D]/60 px-7 py-3 uppercase text-[10px] tracking-[0.25em] transition-all duration-500 bg-white text-gray-800 font-semibold shadow-lg shadow-black/10"
+            >
+              Explore our celebration
+              <motion.span
+                aria-hidden="true"
+                animate={shouldReduceMotion ? undefined : { y: [0, 4, 0] }}
+                transition={{
+                  duration: 1.6,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              >
+                <ArrowDown className="h-3.5 w-3.5" />
+              </motion.span>
+            </motion.a>
+          </motion.div>
 
-        {/* Hashtag */}
-        {/* <div className="absolute bottom-6 right-6 z-10 text-white/80 text-xs tracking-widest">
+          {/* Hashtag */}
+          {/* <div className="absolute bottom-6 right-6 z-10 text-white/80 text-xs tracking-widest">
           #TheRoyalO
         </div> */}
-      </section>
+        </section>
 
-      {/* ==========================================
+        {/* ==========================================
           WELCOME SECTION
       ========================================== */}
-      <motion.section
-        id="our-story"
-        className="relative isolate mx-auto max-w-4xl px-6 py-24 text-center"
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.75, ease: "easeOut" }}
-      >
-        {/* Corner botanical blossoms and floating petals */}
-        <BotanicalFlowerIcon className="pointer-events-none select-none hidden sm:block absolute top-14 left-4 w-16 h-16 text-[#C6A66A]/30" />
-        <BotanicalFlowerIcon className="pointer-events-none select-none hidden sm:block absolute bottom-14 right-4 w-16 h-16 text-[#C6A66A]/30" />
-        <PetalMotif
-          className="hidden md:block absolute top-28 right-20 w-3.5 h-5 text-[#987744]/40"
-          driftY={8}
-          rotateTo={15}
-          duration={6.5}
-        />
-        <PetalMotif
-          className="hidden md:block absolute bottom-24 left-24 w-3 h-5 text-[#C6A66A]/45"
-          driftY={7}
-          rotateTo={-14}
-          duration={7.2}
-        />
+        <motion.section
+          id="our-story"
+          className="relative z-10 isolate mx-auto max-w-4xl rounded-t-4xl bg-[#F7F3E9] px-6 py-18 text-center shadow-[0_-22px_55px_rgba(30,23,15,0.12)]"
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.75, ease: "easeOut" }}
+        >
+          {/* Corner botanical blossoms and floating petals */}
+          <BotanicalFlowerIcon className="pointer-events-none select-none hidden sm:block absolute top-14 left-4 w-16 h-16 text-[#C6A66A]/30" />
+          <BotanicalFlowerIcon className="pointer-events-none select-none hidden sm:block absolute bottom-14 right-4 w-16 h-16 text-[#C6A66A]/30" />
+          <PetalMotif
+            className="hidden md:block absolute top-28 right-20 w-3.5 h-5 text-[#987744]/40"
+            driftY={8}
+            rotateTo={15}
+            duration={6.5}
+          />
+          <PetalMotif
+            className="hidden md:block absolute bottom-24 left-24 w-3 h-5 text-[#C6A66A]/45"
+            driftY={7}
+            rotateTo={-14}
+            duration={7.2}
+          />
 
-        <p className="mb-4 text-xs uppercase tracking-[0.35em] text-[#86693D]">
-          With love, from our hearts
-        </p>
+          <p className="mb-4 text-xs uppercase tracking-[0.35em] text-[#86693D]">
+            With love, from our hearts
+          </p>
 
-        <h2 className="font-serif text-4xl leading-tight font-semibold text-gray-800 md:text-6xl">
-          A day made more beautiful
-          <span className="block text-[#8B6B3D]">
-            because you&apos;re here.
-          </span>
-        </h2>
+          <h2 className="font-serif text-4xl leading-tight font-semibold text-gray-800 md:text-6xl">
+            A day made more beautiful
+            <span className="block text-[#8B6B3D]">
+              because you&apos;re here.
+            </span>
+          </h2>
 
-        <div className="flex items-center justify-center gap-3 mt-3 text-[#C6A66A]">
-          <span className="w-10 h-px bg-[#C6A66A]/70" />
-          <BotanicalFlowerIcon className="w-5 h-5 text-[#C6A66A]" />
-          <span className="w-10 h-px bg-[#C6A66A]/70" />
-        </div>
+          <div className="flex items-center justify-center gap-3 mt-3 text-[#C6A66A]">
+            <span className="w-10 h-px bg-[#C6A66A]/70" />
+            <BotanicalFlowerIcon className="w-5 h-5 text-[#C6A66A]" />
+            <span className="w-10 h-px bg-[#C6A66A]/70" />
+          </div>
 
-        <p className="mx-auto mt-10 max-w-2xl text-base leading-8 text-gray-800 md:text-lg">
-          Some moments become memories we carry for a lifetime. This is one of
-          those moments for us. As we begin this beautiful journey together, we
-          are grateful to share the joy, laughter and love with the people who
-          make our lives special.
-        </p>
+          <motion.p
+            initial={{ opacity: 0, x: 100 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ amount: 0.25 }}
+            transition={{ duration: 0.75, ease: "easeOut" }}
+            className="mx-auto mt-10 max-w-2xl text-base leading-8 text-gray-800 md:text-lg"
+          >
+            Some moments become memories we carry for a lifetime. This is one of
+            those moments for us. As we begin this beautiful journey together,
+            we are grateful to share the joy, laughter and love with the people
+            who make our lives special.
+          </motion.p>
 
-        <p className="mt-10 font-serif text-2xl italic text-[#8B6B3D]">
-          We cannot wait to have you be a part of our joining.
-        </p>
-      </motion.section>
+          <motion.p
+            initial={{ opacity: 0, y: 100 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ amount: 0.25 }}
+            transition={{ duration: 0.75, ease: "easeOut" }}
+            className="mt-10 font-serif text-2xl italic text-[#8B6B3D]"
+          >
+            We cannot wait to have you be a part of our joining.
+          </motion.p>
+        </motion.section>
+      </div>
 
       {/* ==========================================
           CELEBRATION DETAILS
       ========================================== */}
-      <section className="relative isolate overflow-hidden bg-[#F1E8D8] px-6 py-24 text-[#392F25]">
+      <motion.section
+        className="relative isolate  bg-[#F1E8D8] px-6 py-24 text-[#392F25]"
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.75, ease: "easeOut" }}
+      >
         <BotanicalFlowerIcon className="pointer-events-none absolute -left-8 top-10 hidden h-24 w-24 text-[#C6A66A]/20 sm:block" />
         <BotanicalFlowerIcon className="pointer-events-none select-none hidden md:block absolute -top-6 -right-6 w-28 h-28 text-[#C6A66A]/15" />
         <PetalMotif
@@ -870,19 +1184,26 @@ export default function April1() {
             Save the occasion
           </p>
 
-          <h2 className="mb-5 font-serif text-4xl text-gray-800 font-semibold md:text-6xl">
+          <motion.h2
+            initial={{ opacity: 0, scale: 0.5 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ amount: 0.25 }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
+            className="mb-5 font-serif text-4xl text-gray-800 font-semibold md:text-6xl"
+          >
             The Joining
-          </h2>
+          </motion.h2>
           <p className="mx-auto mb-14 max-w-md font-serif text-lg italic text-[#665E50]">
             Follow the petals to find where our story blooms.
           </p>
 
-          <div className="grid grid-cols-1 gap-6 text-left md:grid-cols-2 md:gap-8">
+          <div className="grid grid-cols-1 gap-6 text-left md:grid-cols-2 md:gap-8 ">
             <motion.div
-              initial={{ opacity: 0, y: 22 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
+              initial={{ opacity: 0, y: 100, scale: 0.5 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ amount: 0.25 }}
               transition={{ duration: 0.55 }}
+              className="sticky top-6 self-start"
             >
               <RevealCard label="the wedding date and time">
                 <span className="text-sm font-medium uppercase tracking-[0.22em] text-[#8B6B3D]">
@@ -909,10 +1230,10 @@ export default function April1() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 22 }}
+              initial={{ opacity: 0, y: -300 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.55, delay: 0.12 }}
+              viewport={{ amount: 0.25 }}
+              transition={{ duration: 0.65, delay: 0.12 }}
             >
               <RevealCard label="the wedding venue and directions">
                 <span className="text-sm font-medium uppercase tracking-[0.22em] text-[#8B6B3D]">
@@ -941,7 +1262,7 @@ export default function April1() {
             </motion.div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* ==========================================
           GARDEN EXPERIENCE
@@ -1012,29 +1333,41 @@ export default function April1() {
       {/* ==========================================
           GUEST INFORMATION
       ========================================== */}
-      <section className="relative isolate overflow-hidden bg-[#F4ECDE] px-6 py-10 text-center">
-        <BotanicalFlowerIcon className="pointer-events-none absolute -right-5 top-10 hidden h-20 w-20 text-[#C6A66A]/30 sm:block" />
-        <BotanicalFlowerIcon className="pointer-events-none absolute -left-5 bottom-8 hidden h-16 w-16 text-[#C6A66A]/25 sm:block" />
+      <motion.section
+        className="relative isolate overflow-hidden bg-[#F4ECDE] px-6 py-16 text-center"
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ amount: 0.12 }}
+        transition={{ duration: 0.7, ease: "easeOut" }}
+      >
+        <BotanicalFlowerIcon className="pointer-events-none absolute -right-5 top-10  h-20 w-20 text-[#C6A66A]/30" />
+        <BotanicalFlowerIcon className="pointer-events-none absolute -left-5 bottom-8  h-16 w-16 text-[#C6A66A]/25" />
         <PetalMotif
-          className="absolute hidden sm:block top-8 left-[14%] w-3.5 h-5 text-[#987744]/40"
+          className="absolute  top-8 left-[14%] w-3.5 h-5 text-[#987744]/40"
           driftY={7}
           rotateTo={14}
-          duration={7.1}
+          duration={4.1}
         />
         <PetalMotif
-          className="absolute hidden sm:block bottom-12 right-[15%] w-3.5 h-5 text-[#987744]/40"
+          className="absolute  bottom-12 right-[15%] w-3.5 h-5 text-[#987744]/40"
           driftY={8}
           rotateTo={-15}
-          duration={6.6}
+          duration={2.6}
         />
 
-        <h2 className="mb-3 font-serif text-4xl text-gray-800 font-semibold md:text-5xl">
+        <motion.h2
+          initial={{ opacity: 0, x: 60 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ amount: 0.25 }}
+          transition={{ duration: 0.75, ease: "easeOut" }}
+          className="mb-3 font-serif text-4xl text-gray-800 font-semibold md:text-5xl"
+        >
           Dress Code
-        </h2>
+        </motion.h2>
 
-        <p className="max-w-2xl mx-auto text-[#665E50] leading-5">
+        <motion.p className="max-w-2xl mx-auto text-[#665E50] leading-5">
           The dress code for the day is pastel colors as displayed below.
-        </p>
+        </motion.p>
 
         <div className="mt-6">
           <div>
@@ -1047,7 +1380,7 @@ export default function April1() {
                 key={SLIDESHOW_IMAGES[slideIndex].src}
                 src={SLIDESHOW_IMAGES[slideIndex].src}
                 alt={SLIDESHOW_IMAGES[slideIndex].alt}
-                initial={{ opacity: 0, scale: 1.05 }}
+                initial={{ opacity: 0, scale: 1.5 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 1.2, ease: "easeInOut" }}
@@ -1071,7 +1404,9 @@ export default function April1() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
+
+      <AccessCardReveal guest={guest} />
 
       {/* ==========================================
           GIFTING
