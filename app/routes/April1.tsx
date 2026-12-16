@@ -14,8 +14,9 @@ import {
   Copy,
   Expand,
   Gift,
-  Pause,
   Play,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -41,8 +42,8 @@ const RSVP_ROUTE = "/";
 const gardenBackgrounds = ["/gardenBg.jpg", "/gardeBg2.jpg", "/gardenBg3.jpg"];
 
 const SLIDESHOW_IMAGES = [
-  { src: "/pastelMen.jpg", alt: "Men Pastel Outfit" },
-  { src: "/pastelWomen.jpg", alt: "Women Pastel Outfit" },
+  { src: "/pastelMen.jpeg", alt: "Men Pastel Outfit" },
+  { src: "/pastelWomen.jpeg", alt: "Women Pastel Outfit" },
   // { src: "/pastelWomen2.jpg", alt: "Women Pastel Outfit" },
   // { src: "/pastelWomen3.jpg", alt: "Women Pastel Outfit" },
 ];
@@ -294,6 +295,81 @@ function PetalMotif({
     >
       <path d="M12 3C20 10 21 22 12 33C3 22 4 10 12 3Z" />
       <path d="M12 7V29" strokeOpacity="0.65" />
+    </motion.svg>
+  );
+}
+
+function FlowingWave() {
+  const shouldReduceMotion = useReducedMotion();
+  const wave = (
+    <svg
+      viewBox="0 0 1440 160"
+      preserveAspectRatio="none"
+      className="h-full w-1/2 shrink-0"
+      aria-hidden="true"
+    >
+      <path
+        d="M0 88C150 28 255 28 390 88S630 148 780 88 1050 28 1170 78 1335 132 1440 88V160H0Z"
+        fill="currentColor"
+      />
+      <path
+        d="M0 108C180 58 270 58 420 108S690 158 840 108 1110 58 1260 98 1380 132 1440 108"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeOpacity=".65"
+      />
+    </svg>
+  );
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-0 flex h-24 w-[200%] text-[#C6A66A]/20 sm:h-32"
+      animate={shouldReduceMotion ? undefined : { x: ["0%", "-50%"] }}
+      transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
+    >
+      {wave}
+      {wave}
+    </motion.div>
+  );
+}
+
+function JoinedHandsMotif() {
+  const shouldReduceMotion = useReducedMotion();
+  const paths = [
+    "M24 205C77 184 112 156 145 119L183 75C193 63 211 70 207 84L181 132C193 143 213 140 226 126L247 105C258 94 275 105 268 118L250 146C268 153 286 143 301 126L319 106C330 95 347 105 339 119L324 147C339 151 354 143 366 131L383 113C395 101 411 113 401 127L374 167C353 198 320 219 286 231L263 240",
+    "M416 205C363 184 328 156 295 119L276 98C266 86 248 94 254 107L270 132C257 143 239 139 226 126",
+    "M179 133C195 159 218 177 244 185C266 192 287 182 302 165",
+    "M210 83C217 94 225 105 234 114M339 119C347 130 357 138 367 144",
+    "M24 205L44 246C83 233 117 214 145 189M416 205L396 246C357 233 323 214 295 189",
+  ];
+
+  return (
+    <motion.svg
+      viewBox="0 0 440 280"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="pointer-events-none absolute left-1/2 top-[14%] z-0 h-auto w-[min(90vw,34rem)] -translate-x-1/2 text-[#B87978]"
+      aria-hidden="true"
+      initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94 }}
+      whileInView={{ opacity: 0.13, scale: 1 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 1, ease: "easeOut" }}
+    >
+      {paths.map((path, index) => (
+        <motion.path
+          key={path}
+          d={path}
+          initial={shouldReduceMotion ? false : { pathLength: 0 }}
+          whileInView={{ pathLength: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1.8, delay: index * 0.16, ease: "easeInOut" }}
+        />
+      ))}
     </motion.svg>
   );
 }
@@ -562,9 +638,7 @@ function AccessCardReveal({ guest }: { guest: RSVPGuest }) {
           </AnimatePresence>
         </div>
         <p className="mt-5 text-xs text-[#86693D]" aria-live="polite">
-          {revealed
-            ? "Your invitation is ready to download."
-            : "Use your finger or mouse to scratch through the card."}
+          {revealed ? "Your invitation is ready to download." : ""}
         </p>
       </motion.div>
     </section>
@@ -863,6 +937,49 @@ export default function April1() {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
     "idle",
   );
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [isMusicMuted, setIsMusicMuted] = useState(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+
+  useEffect(() => {
+    if (isChecking || !guest) return;
+
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = 0.35;
+    void audio
+      .play()
+      .then(() => {
+        setIsMusicPlaying(true);
+        setAutoplayBlocked(false);
+      })
+      .catch(() => {
+        // Browsers may require a user gesture before playing audible media.
+        setAutoplayBlocked(true);
+      });
+  }, [guest, isChecking]);
+
+  const toggleMusic = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (audio.paused) {
+      audio.muted = false;
+      setIsMusicMuted(false);
+      void audio
+        .play()
+        .then(() => {
+          setIsMusicPlaying(true);
+          setAutoplayBlocked(false);
+        })
+        .catch(() => setAutoplayBlocked(true));
+      return;
+    }
+
+    audio.muted = !audio.muted;
+    setIsMusicMuted(audio.muted);
+  };
 
   const copyAccountNumber = async () => {
     try {
@@ -958,6 +1075,52 @@ export default function April1() {
 
   return (
     <main className="overflow-clip bg-[#F7F3E9] text-[#392F25]">
+      <audio
+        ref={audioRef}
+        src="/bgAudio1.mp3"
+        autoPlay
+        loop
+        preload="auto"
+        onPlay={() => setIsMusicPlaying(true)}
+        onPause={() => setIsMusicPlaying(false)}
+        onVolumeChange={(event) => setIsMusicMuted(event.currentTarget.muted)}
+      />
+      <motion.button
+        type="button"
+        onClick={toggleMusic}
+        aria-label={
+          !isMusicPlaying && autoplayBlocked
+            ? "Play background music"
+            : isMusicMuted
+              ? "Unmute background music"
+              : "Mute background music"
+        }
+        title={
+          !isMusicPlaying && autoplayBlocked
+            ? "Play background music"
+            : isMusicMuted
+              ? "Unmute music"
+              : "Mute music"
+        }
+        whileHover={shouldReduceMotion ? undefined : { scale: 1.08, y: -2 }}
+        whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
+        className="fixed bottom-5 right-5 z-[90] flex h-12 w-12 items-center justify-center rounded-full border border-[#EBD8B3]/70 bg-[#174B3A] text-[#F7F3E9] shadow-[0_8px_28px_rgba(34,30,19,0.28)] transition-colors hover:bg-[#28634D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C6A66A] sm:bottom-7 sm:right-7 sm:h-14 sm:w-14"
+      >
+        {!isMusicPlaying && autoplayBlocked ? (
+          <Play className="h-5 w-5 fill-current" aria-hidden="true" />
+        ) : isMusicMuted ? (
+          <VolumeX className="h-5 w-5" aria-hidden="true" />
+        ) : (
+          <Volume2 className="h-5 w-5" aria-hidden="true" />
+        )}
+        <span className="sr-only" aria-live="polite">
+          {!isMusicPlaying && autoplayBlocked
+            ? "Music is ready. Press to play."
+            : isMusicMuted
+              ? "Background music is muted."
+              : "Background music is playing."}
+        </span>
+      </motion.button>
       <motion.div
         aria-hidden="true"
         className="fixed inset-x-0 top-0 z-[100] h-1 origin-left bg-[#C6A66A]"
@@ -1068,7 +1231,7 @@ export default function April1() {
                 shouldReduceMotion ? undefined : { y: -3, scale: 1.025 }
               }
               whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-              className="inline-flex items-center gap-3 mt-14 border border-[#8B6B3D]/60 px-7 py-3 uppercase text-[10px] tracking-[0.25em] transition-all duration-500 bg-white text-gray-800 font-semibold shadow-lg shadow-black/10"
+              className="inline-flex items-center gap-3 mt-14 border border-[#8B6B3D]/60 px-7 py-3 uppercase text-[10px] tracking-[0.25em] transition-all duration-500 bg-white text-gray-800 font-semibold shadow-lg shadow-black/10 animate-bounce"
             >
               Explore our celebration
               <motion.span
@@ -1096,12 +1259,13 @@ export default function April1() {
       ========================================== */}
         <motion.section
           id="our-story"
-          className="relative z-10 isolate mx-auto max-w-4xl rounded-t-4xl bg-[#F7F3E9] px-6 py-18 text-center shadow-[0_-22px_55px_rgba(30,23,15,0.12)]"
+          className="relative z-10 isolate mx-auto max-w-4xl overflow-hidden rounded-t-4xl bg-[#F7F3E9] px-6 py-18 text-center shadow-[0_-22px_55px_rgba(30,23,15,0.12)]"
           initial={{ opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.75, ease: "easeOut" }}
         >
+          <FlowingWave />
           {/* Corner botanical blossoms and floating petals */}
           <BotanicalFlowerIcon className="pointer-events-none select-none hidden sm:block absolute top-14 left-4 w-16 h-16 text-[#C6A66A]/30" />
           <BotanicalFlowerIcon className="pointer-events-none select-none hidden sm:block absolute bottom-14 right-4 w-16 h-16 text-[#C6A66A]/30" />
@@ -1118,45 +1282,47 @@ export default function April1() {
             duration={7.2}
           />
 
-          <p className="mb-4 text-xs uppercase tracking-[0.35em] text-[#86693D]">
-            With love, from our hearts
-          </p>
+          <div className="relative z-10">
+            <p className="mb-4 text-xs uppercase tracking-[0.35em] text-[#86693D]">
+              With love, from our hearts
+            </p>
 
-          <h2 className="font-serif text-4xl leading-tight font-semibold text-gray-800 md:text-6xl">
-            A day made more beautiful
-            <span className="block text-[#8B6B3D]">
-              because you&apos;re here.
-            </span>
-          </h2>
+            <h2 className="font-serif text-4xl leading-tight font-semibold text-gray-800 md:text-6xl">
+              A day made more beautiful
+              <span className="block text-[#8B6B3D]">
+                because you&apos;re here.
+              </span>
+            </h2>
 
-          <div className="flex items-center justify-center gap-3 mt-3 text-[#C6A66A]">
-            <span className="w-10 h-px bg-[#C6A66A]/70" />
-            <BotanicalFlowerIcon className="w-5 h-5 text-[#C6A66A]" />
-            <span className="w-10 h-px bg-[#C6A66A]/70" />
+            <div className="flex items-center justify-center gap-3 mt-3 text-[#C6A66A]">
+              <span className="w-10 h-px bg-[#C6A66A]/70" />
+              <BotanicalFlowerIcon className="w-5 h-5 text-[#C6A66A]" />
+              <span className="w-10 h-px bg-[#C6A66A]/70" />
+            </div>
+
+            <motion.p
+              initial={{ opacity: 0, x: 100 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ amount: 0.25 }}
+              transition={{ duration: 0.75, ease: "easeOut" }}
+              className="mx-auto mt-10 max-w-2xl text-base leading-8 text-gray-800 md:text-lg"
+            >
+              Some moments become memories we carry for a lifetime. This is one
+              of those moments for us. As we begin this beautiful journey
+              together, we are grateful to share the joy, laughter and love with
+              the people who make our lives special.
+            </motion.p>
+
+            <motion.p
+              initial={{ opacity: 0, y: 100 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ amount: 0.25 }}
+              transition={{ duration: 0.75, ease: "easeOut" }}
+              className="mt-10 font-serif text-2xl italic text-[#8B6B3D]"
+            >
+              We cannot wait to have you be a part of our joining.
+            </motion.p>
           </div>
-
-          <motion.p
-            initial={{ opacity: 0, x: 100 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ amount: 0.25 }}
-            transition={{ duration: 0.75, ease: "easeOut" }}
-            className="mx-auto mt-10 max-w-2xl text-base leading-8 text-gray-800 md:text-lg"
-          >
-            Some moments become memories we carry for a lifetime. This is one of
-            those moments for us. As we begin this beautiful journey together,
-            we are grateful to share the joy, laughter and love with the people
-            who make our lives special.
-          </motion.p>
-
-          <motion.p
-            initial={{ opacity: 0, y: 100 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ amount: 0.25 }}
-            transition={{ duration: 0.75, ease: "easeOut" }}
-            className="mt-10 font-serif text-2xl italic text-[#8B6B3D]"
-          >
-            We cannot wait to have you be a part of our joining.
-          </motion.p>
         </motion.section>
       </div>
 
@@ -1170,6 +1336,7 @@ export default function April1() {
         viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.75, ease: "easeOut" }}
       >
+        <JoinedHandsMotif />
         <BotanicalFlowerIcon className="pointer-events-none absolute -left-8 top-10 hidden h-24 w-24 text-[#C6A66A]/20 sm:block" />
         <BotanicalFlowerIcon className="pointer-events-none select-none hidden md:block absolute -top-6 -right-6 w-28 h-28 text-[#C6A66A]/15" />
         <PetalMotif

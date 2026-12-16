@@ -366,59 +366,136 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
             matchedGuest.rsvp_status === "confirmed" &&
             matchedGuest.guest_name &&
             matchedGuest.day_invited && (
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="mt-5"
-              >
-                <div className="flex items-start justify-between gap-3 rounded-2xl border border-muted-green/40 bg-muted-green/10 p-4 text-dark-brown">
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-muted-green" />
-                    <div>
-                      <p className="text-sm font-semibold text-muted-green">
-                        Welcome, {matchedGuest.guest_name}!
-                      </p>
-                      <p className="mt-1 text-xs text-dark-brown/85">
-                        Your name is confirmed on our guest list (
-                        {matchedGuest.day_invited === "Both"
-                          ? "April 1st & 3rd, 2027"
-                          : matchedGuest.day_invited === "Day 1" &&
-                              matchedGuest.day1_time
-                            ? `April 1st • ${matchedGuest.day1_time}`
-                            : `April 3rd, 2027`}
-                        ).
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMatchedGuest(null);
-                      setAccessCode(null);
-                      setQrToken(null);
-                      setFirstName("");
-                      setLastName("");
-                      try {
-                        window.localStorage.removeItem(RSVP_STORAGE_KEY);
-                      } catch {
-                        // ignore
-                      }
-                    }}
-                    className="shrink-0 text-[11px] font-medium text-muted-green underline hover:text-emerald"
-                  >
-                    Clear
-                  </button>
-                </div>
+              //   <motion.div
+              //     initial={{ opacity: 0, y: 8 }}
+              //     animate={{ opacity: 1, y: 0 }}
+              //     exit={{ opacity: 0 }}
+              //     className="mt-5"
+              //   >
+              //     <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-muted-green/40 bg-muted-green/10 p-4 text-dark-brown">
+              //       <div className="flex items-center justify-between w-full gap-3">
+              //         <CheckCircle2 className=" h-5 w-5 shrink-0 text-muted-green" />
+              //         <div>
+              //           <p className="text-sm font-semibold text-muted-green">
+              //             Welcome, {matchedGuest.guest_name}!
+              //           </p>
+              //           <p className="mt-1 text-xs text-dark-brown/85">
+              //             {/* Your name is confirmed on our guest list. (
+              //             {matchedGuest.day_invited === "Both"
+              //               ? "April 1st & 3rd, 2027"
+              //               : matchedGuest.day_invited === "Day 1" &&
+              //                   matchedGuest.day1_time
+              //                 ? `April 1st • ${matchedGuest.day1_time}`
+              //                 : `April 3rd, 2027`}
+              //             ). */}
+              //           </p>
+              //         </div>
+              //         <button
+              //           type="button"
+              //           onClick={() => {
+              //             setMatchedGuest(null);
+              //             setAccessCode(null);
+              //             setQrToken(null);
+              //             setFirstName("");
+              //             setLastName("");
+              //             try {
+              //               window.localStorage.removeItem(RSVP_STORAGE_KEY);
+              //             } catch {
+              //               // ignore
+              //             }
+              //           }}
+              //           className="shrink-0 text-[11px] font-medium text-muted-green underline hover:text-emerald"
+              //         >
+              //           Clear
+              //         </button>
+              //       </div>
+              //       <p className="text-xs flex gap-3 flex-col text-dark-brown/85">
+              //         Please proceed to the main website for more details and
+              //         download your personalized access card{" "}
+              //         <Link
+              //           to="/april1"
+              //           className=" text-xs text-dark-brown/85 underline animate-bounce "
+              //         >
+              //           Here →
+              //         </Link>
+              //       </p>
+              //     </div>
 
-                <GuestAccessCardOverlay
-                  guestName={matchedGuest.guest_name}
-                  dayInvited={matchedGuest.day_invited}
-                  day1Time={matchedGuest.day1_time}
-                  accessCode={accessCode ?? matchedGuest.access_code}
-                  qrToken={qrToken ?? matchedGuest.qr_token}
+              //     {/* <GuestAccessCardOverlay
+              //       guestName={matchedGuest.guest_name}
+              //       dayInvited={matchedGuest.day_invited}
+              //       day1Time={matchedGuest.day1_time}
+              //       accessCode={accessCode ?? matchedGuest.access_code}
+              //       qrToken={qrToken ?? matchedGuest.qr_token}
+              //     /> */}
+              // </motion.div>
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setDeclinedModalOpen(false)}
+                  className="fixed inset-0 bg-dark-brown/60 backdrop-blur-xs"
                 />
-              </motion.div>
+                <motion.div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="RSVP declined"
+                  initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                  className="relative z-10 w-full max-w-sm rounded-3xl border border-antique-gold/70 bg-ivory p-7 text-center text-dark-brown shadow-2xl"
+                >
+                  <div className="flex flex-col items-start justify-between gap-3 text-dark-brown">
+                    <div className="flex items-center justify-between w-full gap-3">
+                      <CheckCircle2 className=" h-5 w-5 shrink-0 text-muted-green" />
+                      <div>
+                        <p className=" font-semibold text-muted-green">
+                          Welcome, {matchedGuest.guest_name}!
+                        </p>
+                        <p className="mt-1 text-xs text-dark-brown/85">
+                          {/* Your name is confirmed on our guest list. (
+                          {matchedGuest.day_invited === "Both"
+                            ? "April 1st & 3rd, 2027"
+                            : matchedGuest.day_invited === "Day 1" &&
+                                matchedGuest.day1_time
+                              ? `April 1st • ${matchedGuest.day1_time}`
+                              : `April 3rd, 2027`}
+                          ). */}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMatchedGuest(null);
+                          setAccessCode(null);
+                          setQrToken(null);
+                          setFirstName("");
+                          setLastName("");
+                          try {
+                            window.localStorage.removeItem(RSVP_STORAGE_KEY);
+                          } catch {
+                            // ignore
+                          }
+                        }}
+                        className="shrink-0 text-[11px] font-medium text-muted-green underline hover:text-emerald"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                    <p className="text-sm mt-2 flex gap-3 flex-col text-dark-brown/85">
+                      Please proceed to the main website for more details and
+                      download your personalized access card{" "}
+                      <Link
+                        to="/april1"
+                        className=" text-xs text-dark-brown/85 underline animate-bounce "
+                      >
+                        Here →
+                      </Link>
+                    </p>
+                  </div>
+                </motion.div>
+              </div>
             )}
         </AnimatePresence>
 
