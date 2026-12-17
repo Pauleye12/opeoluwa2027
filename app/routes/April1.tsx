@@ -394,7 +394,7 @@ function RevealCard({
       <button
         type="button"
         aria-label={
-          isRevealed ? `${label} revealed` : `Swipe or tap to reveal ${label}`
+          isRevealed ? `${label} revealed` : `Swipe to reveal ${label}`
         }
         onPointerDown={(event) => {
           gesture.current = { startX: event.clientX, startProgress: progress };
@@ -422,7 +422,7 @@ function RevealCard({
           }
           setProgress(1);
         }}
-        className={`absolute inset-0 z-10 flex w-full items-center justify-center overflow-hidden rounded-[2rem] bg-[#8B6B3D] px-7 text-center text-[#F7F3E9] transition-[clip-path,opacity] duration-300 ${isRevealed ? "pointer-events-none opacity-0" : "opacity-100"}`}
+        className={`absolute inset-0 z-10 flex w-full items-center justify-center overflow-hidden rounded-[2rem] bg-[#8B6B3D] px-7 text-center text-[#F7F3E9] transition-[clip-path,opacity] duration-300 ease-out ${isRevealed ? "pointer-events-none opacity-0" : "opacity-100"}`}
         style={{
           clipPath: `inset(0 0 0 ${progress * 100}%)`,
           touchAction: "pan-y",
@@ -435,7 +435,7 @@ function RevealCard({
           <BotanicalFlowerIcon className="h-8 w-8 text-[#E1C997]" />
           <span className="font-serif text-3xl italic">A little surprise</span>
           <span className="text-[10px] font-medium uppercase tracking-[0.24em] text-white/75">
-            Swipe or scratch to reveal
+            Swipe to reveal {label}
           </span>
         </span>
       </button>
@@ -622,7 +622,7 @@ function AccessCardReveal({ guest }: { guest: RSVPGuest }) {
                     Made just for you
                   </span>
                   <span className="mt-3 text-[10px] uppercase tracking-[0.24em] text-white/80">
-                    Scratch anywhere to reveal
+                    Scratch anywhere to reveal your access card
                   </span>
                   <span className="mt-6 h-1 w-36 overflow-hidden rounded-full bg-white/25">
                     <span
@@ -1372,7 +1372,7 @@ export default function April1() {
               transition={{ duration: 0.55 }}
               className="sticky top-6 self-start"
             >
-              <RevealCard label="the wedding date and time">
+              <RevealCard label="the date and time">
                 <span className="text-sm font-medium uppercase tracking-[0.22em] text-[#8B6B3D]">
                   01 · The Date
                 </span>
@@ -1402,7 +1402,7 @@ export default function April1() {
               viewport={{ amount: 0.25 }}
               transition={{ duration: 0.65, delay: 0.12 }}
             >
-              <RevealCard label="the wedding venue and directions">
+              <RevealCard label="the venue">
                 <span className="text-sm font-medium uppercase tracking-[0.22em] text-[#8B6B3D]">
                   02 · The Venue
                 </span>

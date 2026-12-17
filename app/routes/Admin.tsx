@@ -69,7 +69,7 @@ interface GuestFormState {
   notes: string;
 }
 
-const DAY1_TIME_SLOTS = ["12:00 PM", "2:00 PM"];
+const DAY1_TIME_SLOTS = ["11:00 AM", "1:00 PM"];
 
 const emptyGuestForm: GuestFormState = {
   first_name: "",
@@ -335,7 +335,7 @@ export default function Admin() {
       first_name,
       last_name,
       day_invited: g.day_invited,
-      day1_time: g.day1_time ?? (g.day_invited === "Day 1" ? "12:00 PM" : ""),
+      day1_time: g.day1_time ?? (g.day_invited === "Day 1" ? "11:00 am" : ""),
       rsvp_status: g.rsvp_status,
       table_assignment: g.table_assignment ?? "",
       party_size: g.party_size ?? 1,
@@ -1598,7 +1598,7 @@ export default function Admin() {
             {guestForm.day_invited === "Day 1" && (
               <div>
                 <label className="block text-xs font-medium text-[#55514B]">
-                  Day 1 Time (12 PM – 2 PM) *
+                  Day 1 Time (11 PM / 1 PM) *
                 </label>
                 <select
                   required

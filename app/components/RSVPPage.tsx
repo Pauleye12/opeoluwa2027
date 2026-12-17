@@ -10,6 +10,7 @@ const RSVP_STORAGE_KEY = "ope2027_rsvp_guest";
 
 interface RSVPPageProps {
   onReplayOpening?: () => void;
+  isOpeningComplete?: boolean;
 }
 
 interface VerifyRsvpResult {
@@ -27,7 +28,10 @@ const SLIDESHOW_IMAGES = [
   { src: "/photo6.jpeg", alt: "Opeoluwa and Obademilade portrait 2" },
 ];
 
-export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
+export function RSVPPage({
+  onReplayOpening,
+  isOpeningComplete = false,
+}: RSVPPageProps) {
   const [slideIndex, setSlideIndex] = useState(0);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -363,6 +367,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
         {/* Success Message & Prefilled Access Card when name matches */}
         <AnimatePresence>
           {matchedGuest?.matched &&
+            isOpeningComplete &&
             matchedGuest.rsvp_status === "confirmed" &&
             matchedGuest.guest_name &&
             matchedGuest.day_invited && (
@@ -440,19 +445,20 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
                 <motion.div
                   role="dialog"
                   aria-modal="true"
-                  aria-label="RSVP declined"
+                  aria-label="RSVP confirmed"
                   initial={{ opacity: 0, scale: 0.95, y: 10 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95, y: 10 }}
                   className="relative z-10 w-full max-w-sm rounded-3xl border border-antique-gold/70 bg-ivory p-7 text-center text-dark-brown shadow-2xl"
                 >
-                  <div className="flex flex-col items-start justify-between gap-3 text-dark-brown">
+                  <div className="flex flex-col items-start justify-between gap-0 text-dark-brown">
                     <div className="flex items-center justify-between w-full gap-3">
                       <CheckCircle2 className=" h-5 w-5 shrink-0 text-muted-green" />
-                      <div>
+                      <div className="flex flex-col items-center">
                         <p className=" font-semibold text-muted-green">
                           Welcome, {matchedGuest.guest_name}!
                         </p>
+
                         <p className="mt-1 text-xs text-dark-brown/85">
                           {/* Your name is confirmed on our guest list. (
                           {matchedGuest.day_invited === "Both"
@@ -464,26 +470,27 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
                           ). */}
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMatchedGuest(null);
-                          setAccessCode(null);
-                          setQrToken(null);
-                          setFirstName("");
-                          setLastName("");
-                          try {
-                            window.localStorage.removeItem(RSVP_STORAGE_KEY);
-                          } catch {
-                            // ignore
-                          }
-                        }}
-                        className="shrink-0 text-[11px] font-medium text-muted-green underline hover:text-emerald"
-                      >
-                        Clear
-                      </button>
+                      <div></div>
                     </div>
-                    <p className="text-sm mt-2 flex gap-3 flex-col text-dark-brown/85">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMatchedGuest(null);
+                        setAccessCode(null);
+                        setQrToken(null);
+                        setFirstName("");
+                        setLastName("");
+                        try {
+                          window.localStorage.removeItem(RSVP_STORAGE_KEY);
+                        } catch {
+                          // ignore
+                        }
+                      }}
+                      className="shrink-0 text-[11px] font-medium text-muted-green underline hover:text-emerald w-full text-center "
+                    >
+                      Not you? Change
+                    </button>
+                    <p className="text-sm mt-5 flex gap-3 flex-col text-dark-brown/85">
                       Please proceed to the main website for more details and
                       download your personalized access card{" "}
                       <Link
@@ -522,7 +529,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
 
       {/* NOT FOUND MODAL */}
       <AnimatePresence>
-        {notFoundModalOpen && (
+        {notFoundModalOpen && isOpeningComplete && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0 }}
@@ -576,7 +583,7 @@ export function RSVPPage({ onReplayOpening }: RSVPPageProps) {
 
       {/* DECLINED RSVP MODAL */}
       <AnimatePresence>
-        {declinedModalOpen && (
+        {declinedModalOpen && isOpeningComplete && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0 }}
