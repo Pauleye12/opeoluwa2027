@@ -1598,7 +1598,7 @@ export default function Admin() {
             {guestForm.day_invited === "Day 1" && (
               <div>
                 <label className="block text-xs font-medium text-[#55514B]">
-                  Day 1 Time (11 PM / 1 PM) *
+                  Day 1 Time (11 AM / 1 PM) *
                 </label>
                 <select
                   required

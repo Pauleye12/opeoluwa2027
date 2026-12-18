@@ -95,19 +95,25 @@ interface CountdownValues {
   seconds: number;
 }
 
-function getWeddingTimestamp(time: string | null) {
-  const match = time?.trim().match(/^(\d{1,2}):([0-5]\d)\s*(AM|PM)$/i);
+function getWeddingTimestamp(time: string | null, day = 1) {
+  const match = time?.trim().match(/^(\d{1,2})(?::([0-5]\d))?\s*(AM|PM)$/i);
   const rawHour = match ? Number(match[1]) : 12;
-  const minute = match ? Number(match[2]) : 0;
+  const minute = match?.[2] ? Number(match[2]) : 0;
   const meridiem = match?.[3].toUpperCase() ?? "PM";
   const hour = (rawHour % 12) + (meridiem === "PM" ? 12 : 0);
 
   // Lagos is UTC+1. Build the timestamp directly so the countdown is stable
   // regardless of the guest's device timezone.
-  return Date.UTC(2027, 3, 1, hour - 1, minute);
+  return Date.UTC(2027, 3, day, hour - 1, minute);
 }
 
-function WeddingCountdown({ time }: { time: string | null }) {
+export function WeddingCountdown({
+  time,
+  day = 1,
+}: {
+  time: string | null;
+  day?: number;
+}) {
   const shouldReduceMotion = useReducedMotion();
   const [remaining, setRemaining] = useState<CountdownValues>({
     days: 0,
@@ -118,7 +124,7 @@ function WeddingCountdown({ time }: { time: string | null }) {
   const [hasStarted, setHasStarted] = useState(false);
 
   useEffect(() => {
-    const target = getWeddingTimestamp(time);
+    const target = getWeddingTimestamp(time, day);
     const updateCountdown = () => {
       const difference = Math.max(0, target - Date.now());
       const totalSeconds = Math.floor(difference / 1000);
@@ -134,7 +140,7 @@ function WeddingCountdown({ time }: { time: string | null }) {
     updateCountdown();
     const interval = window.setInterval(updateCountdown, 1000);
     return () => window.clearInterval(interval);
-  }, [time]);
+  }, [time, day]);
 
   const units: Array<[keyof CountdownValues, string]> = [
     ["days", "Days"],
@@ -145,7 +151,7 @@ function WeddingCountdown({ time }: { time: string | null }) {
 
   return (
     <div className="mx-auto mt-10 max-w-xl">
-      <p className="mb-4 text-[10px] uppercase tracking-[0.28em] text-gray-100">
+      <p className="mb-4 text-xs text-center uppercase tracking-[0.28em] text-gray-100">
         {hasStarted
           ? "Today, our forever begins"
           : "Counting down to our forever"}
@@ -1320,7 +1326,8 @@ export default function April1() {
               transition={{ duration: 0.75, ease: "easeOut" }}
               className="mt-10 font-serif text-2xl italic text-[#8B6B3D]"
             >
-              We cannot wait to have you be a part of our joining.
+              We cannot wait to have you be a part of our{" "}
+              {guest.day1_time === "11 AM" ? "Joining" : "Canapes & Reception"}.
             </motion.p>
           </div>
         </motion.section>
@@ -1358,7 +1365,8 @@ export default function April1() {
             transition={{ duration: 0.45, ease: "easeOut" }}
             className="mb-5 font-serif text-4xl text-gray-800 font-semibold md:text-6xl"
           >
-            The Joining
+            The{" "}
+            {guest.day1_time === "11 AM" ? "Joining" : "Canapes & Reception"}
           </motion.h2>
           <p className="mx-auto mb-14 max-w-md font-serif text-lg italic text-[#665E50]">
             Follow the petals to find where our story blooms.

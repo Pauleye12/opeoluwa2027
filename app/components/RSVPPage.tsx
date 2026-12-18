@@ -490,16 +490,32 @@ export function RSVPPage({
                     >
                       Not you? Change
                     </button>
-                    <p className="text-sm mt-5 flex gap-3 flex-col text-dark-brown/85">
-                      Please proceed to the main website for more details and
-                      download your personalized access card{" "}
-                      <Link
-                        to="/april1"
-                        className=" text-xs text-dark-brown/85 underline animate-bounce "
-                      >
-                        Here →
-                      </Link>
-                    </p>
+                    <div className="mt-5 flex w-full flex-col items-center gap-2.5 text-center text-sm text-dark-brown/85">
+                      <p>
+                        Please proceed to the main website for more details and
+                        to download your personalized access card:
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center justify-center gap-2.5">
+                        {(matchedGuest.day_invited === "Day 1" ||
+                          matchedGuest.day_invited === "Both") && (
+                          <Link
+                            to="/april1"
+                            className="inline-flex items-center rounded-full bg-emerald px-4 py-2 text-xs font-semibold tracking-wider text-ivory transition hover:bg-muted-green"
+                          >
+                            April 1st Celebration →
+                          </Link>
+                        )}
+                        {(matchedGuest.day_invited === "Day 2" ||
+                          matchedGuest.day_invited === "Both") && (
+                          <Link
+                            to="/april3"
+                            className="inline-flex items-center rounded-full border border-antique-gold bg-ivory px-4 py-2 text-xs font-semibold tracking-wider text-emerald transition hover:bg-[#EFE9DA]"
+                          >
+                            April 3rd Traditional →
+                          </Link>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </motion.div>
               </div>
