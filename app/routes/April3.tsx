@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDown,
   Calendar,
@@ -51,6 +51,7 @@ export default function April3() {
   const navigate = useNavigate();
   const [guest, setGuest] = useState<PersistedGuest | null>(null);
   const [bgIndex, setBgIndex] = useState(0);
+  const shouldReduceMotion = useReducedMotion();
 
   // Quietly verify localStorage RSVP & Day 2 / Both eligibility, or redirect to RSVP page
   useEffect(() => {
@@ -128,15 +129,15 @@ export default function April3() {
                 to="/april1"
                 className="rounded-full bg-[#4A172D]/55 px-4 py-2 text-[11px] font-medium tracking-wider text-[#F4EBDD] backdrop-blur-xs transition hover:bg-[#792F45]/70"
               >
-                April 1st Page
+                View Day 1
               </Link>
             )}
-            {/* <Link
+            <Link
               to="/"
               className="rounded-full bg-[#4A172D]/55 px-4 py-2 text-[11px] font-medium tracking-wider text-[#C6A36B] backdrop-blur-xs transition hover:bg-[#792F45]/70"
             >
-              RSVP Home
-            </Link> */}
+              RSVP
+            </Link>
           </div>
         </motion.header>
 
@@ -266,6 +267,13 @@ export default function April3() {
                 ease: [0.22, 1, 0.36, 1],
               }}
               whileHover={{ y: 2 }}
+              onClick={(event) => {
+                event.preventDefault();
+                document.getElementById("how-we-met")?.scrollIntoView({
+                  behavior: shouldReduceMotion ? "auto" : "smooth",
+                  block: "start",
+                });
+              }}
               className="mt-9 inline-flex items-center gap-2 rounded-full bg-[#C6A36B] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#260D19] shadow-lg transition hover:bg-[#D4B37B]"
             >
               Explore Details

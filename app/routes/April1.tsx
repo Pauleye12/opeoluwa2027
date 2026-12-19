@@ -20,7 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { GuestAccessCardOverlay } from "~/components/GuestAccessCardOverlay";
 import type { DayInvited } from "~/types/wedding";
 
@@ -1027,7 +1027,8 @@ export default function April1() {
 
       const isConfirmed =
         parsedGuest.matched === true &&
-        parsedGuest.rsvp_status?.toLowerCase() === "confirmed";
+        parsedGuest.rsvp_status?.toLowerCase() === "confirmed" &&
+        (parsedGuest.day_invited === "Day 1" || "both");
 
       if (!isConfirmed) {
         navigate(RSVP_ROUTE, { replace: true });
@@ -1078,6 +1079,8 @@ export default function April1() {
       </main>
     );
   }
+
+  // console.log(guest.day1_time);
 
   return (
     <main className="overflow-clip bg-[#F7F3E9] text-[#392F25]">
@@ -1163,19 +1166,19 @@ export default function April1() {
 
           {/* Subtle drifting petals in hero */}
           <PetalMotif
-            className="hidden sm:block absolute top-24 left-[12%] z-10 w-4 h-6 text-[#EBD8B3]/45"
+            className=" absolute top-24 left-[12%] z-10 w-4 h-6 text-[#EBD8B3]/45"
             driftY={12}
             rotateTo={18}
             duration={7.5}
           />
           <PetalMotif
-            className="hidden sm:block absolute top-40 right-[14%] z-10 w-3.5 h-5 text-[#C6A66A]/45"
+            className=" absolute top-40 right-[14%] z-10 w-3.5 h-5 text-[#C6A66A]/45"
             driftY={9}
             rotateTo={-16}
             duration={6.8}
           />
           <PetalMotif
-            className="hidden md:block absolute bottom-28 left-[20%] z-10 w-3 h-5 text-white/30"
+            className=" absolute bottom-28 left-[20%] z-10 w-3 h-5 text-white/30"
             driftY={8}
             rotateTo={12}
             duration={8.2}
@@ -1188,20 +1191,18 @@ export default function April1() {
             transition={{ duration: 1, ease: "easeOut" }}
             className="relative z-10 mx-auto max-w-4xl px-5 py-24 text-center text-white"
           >
+            {" "}
             <p className="uppercase tracking-[0.35em] text-xs md:text-sm mb-8 text-[#F7F3E9]">
               Together with our families
             </p>
-
             <div className="flex items-center justify-center gap-4 mb-8 text-[#C6A66A]">
               <span className="w-12 h-px bg-[#C6A66A]/70" />
               <WeddingRingsIcon className="w-7 h-5" />
               <span className="w-12 h-px bg-[#C6A66A]/70" />
             </div>
-
             {/* <p className="font-serif italic text-xl md:text-2xl mb-5">
             A beautiful beginning to forever
           </p> */}
-
             <h1 className="font-serif text-5xl sm:text-6xl md:text-8xl leading-tight tracking-wide">
               Opeoluwa
               <span className="block text-3xl md:text-5xl italic my-3 text-[#EBD8B3]">
@@ -1209,21 +1210,32 @@ export default function April1() {
               </span>
               Obademilade
             </h1>
-
             <div className="w-16 h-px bg-[#C6A66A] mx-auto my-8" />
-
             <p className="uppercase tracking-[0.3em] text-xs md:text-sm">
               A celebration of love, life &amp; forever
             </p>
-
             <p className="mt-10 font-serif italic text-lg md:text-xl">
               Welcome, {guest.guest_name}
             </p>
-
+            <div className="flex  text-black items-center justify-center gap-4 mt-4 ">
+              <Link
+                className="w-fit  bg-white  px-3 py-1 rounded-sm text-sm font-bold font-serif "
+                to="/"
+              >
+                RSVP
+              </Link>
+              {guest.day_invited === "Both" && (
+                <Link
+                  className="w-fit  bg-white  px-3 py-1 rounded-sm text-sm font-bold font-serif "
+                  to="/April3"
+                >
+                  View Day 2
+                </Link>
+              )}
+            </div>
             {/* <p className="mt-3 text-xs uppercase tracking-[0.25em] text-white/80">
             We are delighted to have you with us
           </p> */}
-
             <motion.a
               href="#our-story"
               onClick={(event) => {
@@ -1237,7 +1249,7 @@ export default function April1() {
                 shouldReduceMotion ? undefined : { y: -3, scale: 1.025 }
               }
               whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-              className="inline-flex items-center gap-3 mt-14 border border-[#8B6B3D]/60 px-7 py-3 uppercase text-[10px] tracking-[0.25em] transition-all duration-500 bg-white text-gray-800 font-semibold shadow-lg shadow-black/10 animate-bounce"
+              className="inline-flex items-center gap-3 mt-10 border border-[#8B6B3D]/60 px-7 py-3 uppercase text-[10px] tracking-[0.25em] transition-all duration-500 bg-white text-gray-800 font-semibold shadow-lg shadow-black/10 animate-bounce"
             >
               Explore our celebration
               <motion.span
@@ -1327,7 +1339,10 @@ export default function April1() {
               className="mt-10 font-serif text-2xl italic text-[#8B6B3D]"
             >
               We cannot wait to have you be a part of our{" "}
-              {guest.day1_time === "11 AM" ? "Joining" : "Canapes & Reception"}.
+              {guest.day1_time === "11:00 AM"
+                ? "Joining"
+                : "Canapes & Reception"}
+              .
             </motion.p>
           </div>
         </motion.section>
@@ -1366,7 +1381,7 @@ export default function April1() {
             className="mb-5 font-serif text-4xl text-gray-800 font-semibold md:text-6xl"
           >
             The{" "}
-            {guest.day1_time === "11 AM" ? "Joining" : "Canapes & Reception"}
+            {guest.day1_time === "11:00 AM" ? "Joining" : "Canapes & Reception"}
           </motion.h2>
           <p className="mx-auto mb-14 max-w-md font-serif text-lg italic text-[#665E50]">
             Follow the petals to find where our story blooms.

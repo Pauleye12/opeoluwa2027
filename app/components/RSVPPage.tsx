@@ -482,6 +482,7 @@ export function RSVPPage({
                         setLastName("");
                         try {
                           window.localStorage.removeItem(RSVP_STORAGE_KEY);
+                          scrollToRsvpForm();
                         } catch {
                           // ignore
                         }
@@ -502,7 +503,9 @@ export function RSVPPage({
                             to="/april1"
                             className="inline-flex items-center rounded-full bg-emerald px-4 py-2 text-xs font-semibold tracking-wider text-ivory transition hover:bg-muted-green"
                           >
-                            April 1st Celebration →
+                            {matchedGuest.day_invited === "Both"
+                              ? "Day 1"
+                              : " Here →"}
                           </Link>
                         )}
                         {(matchedGuest.day_invited === "Day 2" ||
@@ -511,7 +514,9 @@ export function RSVPPage({
                             to="/april3"
                             className="inline-flex items-center rounded-full border border-antique-gold bg-ivory px-4 py-2 text-xs font-semibold tracking-wider text-emerald transition hover:bg-[#EFE9DA]"
                           >
-                            April 3rd Traditional →
+                            {matchedGuest.day_invited === "Both"
+                              ? "Day 2"
+                              : " Here →"}
                           </Link>
                         )}
                       </div>
