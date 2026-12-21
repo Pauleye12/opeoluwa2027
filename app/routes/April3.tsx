@@ -304,20 +304,28 @@ export default function April3() {
               Our Story <Heart className="h-5 w-5 mt-2 text-[#C6A36B]" />
             </h2>
             <div className="mx-auto my-5 h-px w-20 bg-gradient-to-r from-transparent via-[#C6A36B]/75 to-transparent" />
-            <div className="max-w-2xl space-y-4 text-sm leading-relaxed text-[#F4EBDD]/85 sm:text-base">
+            <div className="max-w-2xl space-y-4  leading-relaxed text-[#F4EBDD]/85 font-serif text-base">
               <p>
-                What began as a chance encounter on a quiet, rain-washed
-                afternoon in Victoria Island quickly turned into hours of
-                effortless conversation. Opeoluwa was reaching for the last
-                volume of poetry on the shelf just as Obademilade offered his
-                umbrella for the walk outside—neither expecting that a brief
-                hello would linger well past sunset.
+                Who knew a simple bridal group chat would be where our love
+                story began? ❤️
               </p>
               <p>
-                Over shared laughter, Sunday dinners, and countless adventures
-                together, friendship deepened into a love anchored in grace,
-                purpose, and joy. Now, surrounded by the families and friends
-                who shaped our journey, we step into forever as one.
+                He was a groomsman for his cousin, and I was a bridesmaid for my
+                friend. What started as sweet exchanges, playful teasing and
+                little compliments soon blossomed into something neither of us
+                expected. Before we knew it, our conversations moved from the
+                group chat to our private DMs, where we got to know each other,
+                built a beautiful friendship and slowly became part of each
+                other's lives.
+              </p>
+              <p>
+                Looking back, it's amazing how something so simple led to
+                something so special. From strangers in a group chat to best
+                friends, soulmates and now husband and wife.
+              </p>
+              <p>
+                Sometimes, the most beautiful love stories begin in the most
+                unexpected ways. And ours is proof of that. ❤️
               </p>
             </div>
           </motion.div>
@@ -343,59 +351,55 @@ export default function April3() {
             </h2>
           </motion.div>
 
-          <div className="grid gap-6 md:grid-cols-3">
-            {[
-              {
-                icon: Calendar,
-                title: "The Date",
-                main: "Saturday, 3rd April 2027",
-                sub: "",
-              },
-              {
-                icon: Clock,
-                title: "Time",
-                main: "12:00 PM Prompt",
-                sub: "Doors open for royal procession & seating",
-              },
-              {
-                icon: Sparkles,
-                title: "Dress Code",
-                main: "Aso-Ebi",
-                sub: "",
-              },
-            ].map((item, idx) => {
-              const Icon = item.icon;
-              return (
-                <motion.div
-                  key={item.title}
-                  initial={{ opacity: 0, y: 22 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.55, delay: idx * 0.12 }}
-                  whileHover={{ y: -4 }}
-                  className="rounded-3xl bg-[#4A172D]/45 p-7 text-center shadow-[0_20px_50px_rgba(14,4,9,0.45)] backdrop-blur-sm"
-                >
-                  <div className="mx-auto mb-3 flex w-full gap-3 items-center justify-center rounded-2xl  text-[#C6A36B]">
-                    <Icon className="h-5 w-5" />{" "}
-                    <p className="font-serif text-sm uppercase tracking-[0.06em] font-semibold text-[#C6A36B]">
-                      {item.title}
-                    </p>
-                  </div>
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.55 }}
+            whileHover={{ y: -4 }}
+            className="rounded-3xl bg-[#4A172D]/45 p-7 text-center shadow-[0_20px_50px_rgba(14,4,9,0.45)] backdrop-blur-sm"
+          >
+            <div className="mx-auto mb-3 flex w-full gap-3 items-center justify-center rounded-2xl  text-[#C6A36B]">
+              {/* <Icon className="h-5 w-5" />{" "} */}
+              <Calendar className="h-5 w-5" />
+              <p className="font-serif text-sm uppercase tracking-[0.06em] font-semibold text-[#C6A36B]">
+                The Date
+              </p>
+            </div>
 
-                  <h3 className="mt-1 font-serif text-2xl font-semibold text-[#F4EBDD]">
-                    {item.main}
-                  </h3>
-                  {/* <p className="mt-2 text-xs leading-relaxed text-[#F4EBDD]/75">
+            <h3 className="mt-1 font-serif text-2xl font-semibold text-[#F4EBDD]">
+              Saturday, 3rd April 2027
+            </h3>
+            <div className="mx-auto mt-5 flex w-full gap-3 items-center justify-center rounded-2xl  text-[#C6A36B]">
+              {/* <Icon className="h-5 w-5" />{" "} */}
+              <Clock className="h-5 w-5" />
+              <p className="font-serif text-sm uppercase tracking-[0.06em] font-semibold text-[#C6A36B]">
+                Time
+              </p>
+            </div>
+
+            <h3 className="mt-1 font-serif text-2xl font-semibold text-[#F4EBDD]">
+              12:00 PM Prompt
+            </h3>
+            <div className="mx-auto mt-5 flex w-full gap-3 items-center justify-center rounded-2xl  text-[#C6A36B]">
+              {/* <Icon className="h-5 w-5" />{" "} */}
+              <Calendar className="h-5 w-5" />
+              <p className="font-serif text-sm uppercase tracking-[0.06em] font-semibold text-[#C6A36B]">
+                Dress Code
+              </p>
+            </div>
+
+            <h3 className="mt-1 font-serif text-2xl font-semibold text-[#F4EBDD]">
+              Aso-Ebi
+            </h3>
+            {/* <p className="mt-2 text-xs leading-relaxed text-[#F4EBDD]/75">
                     {item.sub}
                   </p> */}
-                </motion.div>
-              );
-            })}
-          </div>
+          </motion.div>
         </section>
 
         {/* VENUE SECTION */}
-        <section id="venue" className="mx-auto max-w-4xl px-6 py-10">
+        <section id="venue" className="mx-auto max-w-4xl px-6 py-1 pb-10">
           <motion.div
             initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
