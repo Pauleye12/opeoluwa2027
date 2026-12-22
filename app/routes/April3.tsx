@@ -10,11 +10,11 @@ import {
   Mail,
   MapPin,
   Phone,
-  Sparkles,
 } from "lucide-react";
 import type { Route } from "./+types/April3";
 import { BackgroundMusic } from "~/components/BackgroundMusic";
 import { GuestAccessCardOverlay } from "~/components/GuestAccessCardOverlay";
+import { ScratchReveal } from "~/components/ScratchReveal";
 import type { DayInvited } from "~/types/wedding";
 import { WeddingCountdown } from "./April1";
 
@@ -87,7 +87,7 @@ export default function April3() {
   }
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#260D19] text-[#F4EBDD]">
+    <div className="relative min-h-screen w-full  bg-[#260D19] text-[#F4EBDD]">
       <BackgroundMusic src="/bgAudio2.mp3" />
       {/* FIXED STATIC CHANGING COUPLE PORTRAIT BACKGROUND */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
@@ -283,16 +283,22 @@ export default function April3() {
         </section>
 
         {/* Countdown */}
-        <div className="w-full flex justify-center items-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ amount: 0.25 }}
+          transition={{ duration: 0.65, ease: "easeOut" }}
+          className="w-full flex justify-center items-center"
+        >
           <WeddingCountdown time="12:00 PM" day={3} />
-        </div>
+        </motion.div>
 
         {/* HOW WE MET SECTION */}
         <section id="how-we-met" className="mx-auto max-w-4xl px-6 py-14">
           <motion.div
-            initial={{ opacity: 0, y: 22 }}
+            initial={{ opacity: 0, y: 150 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
+            viewport={{ amount: 0.25 }}
             transition={{ duration: 0.65 }}
             className="rounded-[2.25rem] bg-[#4A172D]/45 p-8 px-5 text-center shadow-[0_24px_60px_rgba(14,4,9,0.45)] backdrop-blur-sm sm:p-12"
           >
@@ -334,14 +340,14 @@ export default function April3() {
         {/* EVENT DETAILS GLASSY SECTION */}
         <section
           id="celebration-details"
-          className="mx-auto max-w-5xl px-6 py-14"
+          className="mx-auto max-w-5xl px-6 pt-14"
         >
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.65 }}
-            className="mb-10 text-center"
+            className="mb-10 text-center   "
           >
             {/* <p className="font-serif text-xs uppercase tracking-[0.34em] text-[#C6A36B]">
               Royal Ceremony
@@ -350,125 +356,159 @@ export default function April3() {
               The Celebration
             </h2>
           </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 22 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.55 }}
-            whileHover={{ y: -4 }}
-            className="rounded-3xl bg-[#4A172D]/45 p-7 text-center shadow-[0_20px_50px_rgba(14,4,9,0.45)] backdrop-blur-sm"
-          >
-            <div className="mx-auto mb-3 flex w-full gap-3 items-center justify-center rounded-2xl  text-[#C6A36B]">
-              {/* <Icon className="h-5 w-5" />{" "} */}
-              <Calendar className="h-5 w-5" />
-              <p className="font-serif text-sm uppercase tracking-[0.06em] font-semibold text-[#C6A36B]">
-                The Date
-              </p>
-            </div>
-
-            <h3 className="mt-1 font-serif text-2xl font-semibold text-[#F4EBDD]">
-              Saturday, 3rd April 2027
-            </h3>
-            <div className="mx-auto mt-5 flex w-full gap-3 items-center justify-center rounded-2xl  text-[#C6A36B]">
-              {/* <Icon className="h-5 w-5" />{" "} */}
-              <Clock className="h-5 w-5" />
-              <p className="font-serif text-sm uppercase tracking-[0.06em] font-semibold text-[#C6A36B]">
-                Time
-              </p>
-            </div>
-
-            <h3 className="mt-1 font-serif text-2xl font-semibold text-[#F4EBDD]">
-              12:00 PM Prompt
-            </h3>
-            <div className="mx-auto mt-5 flex w-full gap-3 items-center justify-center rounded-2xl  text-[#C6A36B]">
-              {/* <Icon className="h-5 w-5" />{" "} */}
-              <Calendar className="h-5 w-5" />
-              <p className="font-serif text-sm uppercase tracking-[0.06em] font-semibold text-[#C6A36B]">
-                Dress Code
-              </p>
-            </div>
-
-            <h3 className="mt-1 font-serif text-2xl font-semibold text-[#F4EBDD]">
-              Aso-Ebi
-            </h3>
-            {/* <p className="mt-2 text-xs leading-relaxed text-[#F4EBDD]/75">
-                    {item.sub}
-                  </p> */}
-          </motion.div>
         </section>
 
-        {/* VENUE SECTION */}
-        <section id="venue" className="mx-auto max-w-4xl px-6 py-1 pb-10">
-          <motion.div
-            initial={{ opacity: 0, y: 22 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.65 }}
-            className="rounded-[2.25rem] bg-[#4A172D]/45 p-8 px-5 text-center shadow-[0_24px_60px_rgba(14,4,9,0.45)] backdrop-blur-sm sm:p-12"
-          >
-            <div className="mx-auto mb-4 flex w-full gap-3 items-center justify-center rounded-2xl text-[#C6A36B]">
-              <MapPin className="h-5 w-5" />{" "}
-              <p className="font-serif text-sm uppercase tracking-[0.06em] font-semibold text-[#C6A36B]">
-                The Venue
-              </p>
-            </div>
+        <div className="relative">
+          <section className="sticky top-4 z-10 mx-auto max-w-5xl px-6 pb-14">
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.55 }}
+              whileHover={{ y: -4 }}
+              className="  "
+            >
+              <ScratchReveal
+                label="the date, time, and dress code"
+                className="min-h-72 rounded-3xl bg-[#4A172D]/45 p-7 text-center shadow-[0_20px_50px_rgba(14,4,9,0.45)] backdrop-blur-sm  "
+              >
+                <div className="mx-auto mb-3 flex w-full gap-3 items-center justify-center rounded-2xl  text-[#C6A36B]">
+                  {/* <Icon className="h-5 w-5" />{" "} */}
+                  <Calendar className="h-5 w-5" />
+                  <p className="font-serif text-sm uppercase tracking-[0.06em] font-semibold text-[#C6A36B]">
+                    The Date
+                  </p>
+                </div>
 
-            <h2 className="mt-2 font-serif text-3xl font-semibold text-[#F4EBDD] sm:text-4xl">
-              The Five Palm, Oniru
-            </h2>
-            <div className="flex items-center my-3 justify-center">
-              <img
-                className="object-top aspect-video rounded-2xl "
-                src="location2.png"
-                alt=""
-              />
-            </div>
-            <p className="mt-2 text-sm text-[#F4EBDD]/85">
-              Remi Olowude Street, Eti-Osa, Lekki 106104, Lagos, Nigeria.
-            </p>
-            {/* <p className="mx-auto mt-3 max-w-lg text-xs leading-relaxed text-[#F4EBDD]/70">
+                <h3 className="mt-1 font-serif text-2xl font-semibold text-[#F4EBDD]">
+                  Saturday, 3rd April 2027
+                </h3>
+                <div className="mx-auto mt-5 flex w-full gap-3 items-center justify-center rounded-2xl  text-[#C6A36B]">
+                  {/* <Icon className="h-5 w-5" />{" "} */}
+                  <Clock className="h-5 w-5" />
+                  <p className="font-serif text-sm uppercase tracking-[0.06em] font-semibold text-[#C6A36B]">
+                    Time
+                  </p>
+                </div>
+
+                <h3 className="mt-1 font-serif text-2xl font-semibold text-[#F4EBDD]">
+                  12:00 PM Prompt
+                </h3>
+                <div className="mx-auto mt-5 flex w-full gap-3 items-center justify-center rounded-2xl  text-[#C6A36B]">
+                  {/* <Icon className="h-5 w-5" />{" "} */}
+                  <Calendar className="h-5 w-5" />
+                  <p className="font-serif text-sm uppercase tracking-[0.06em] font-semibold text-[#C6A36B]">
+                    Dress Code
+                  </p>
+                </div>
+
+                <h3 className="mt-1 font-serif text-2xl font-semibold text-[#F4EBDD]">
+                  Aso-Ebi
+                </h3>
+                {/* <p className="mt-2 text-xs leading-relaxed text-[#F4EBDD]/75">
+                    {item.sub}
+                  </p> */}
+              </ScratchReveal>
+            </motion.div>
+          </section>
+
+          {/* VENUE SECTION */}
+          <section
+            id="venue"
+            className="sticky top-4 z-20 mx-auto max-w-4xl px-6 pb-10"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.65 }}
+            >
+              <ScratchReveal
+                label="the venue and location"
+                className="rounded-[2.25rem] bg-[#4A172D]/45 p-8 px-5 text-center shadow-[0_24px_60px_rgba(14,4,9,0.45)] backdrop-blur-sm sm:p-12"
+              >
+                <div className="mx-auto mb-4 flex w-full gap-3 items-center justify-center rounded-2xl text-[#C6A36B]">
+                  <MapPin className="h-5 w-5" />{" "}
+                  <p className="font-serif text-sm uppercase tracking-[0.06em] font-semibold text-[#C6A36B]">
+                    The Venue
+                  </p>
+                </div>
+
+                <h2 className="mt-2 font-serif text-3xl font-semibold text-[#F4EBDD] sm:text-4xl">
+                  The Five Palm, Oniru
+                </h2>
+                <div className="flex items-center my-3 justify-center">
+                  <img
+                    className="object-top aspect-video rounded-2xl "
+                    src="location2.png"
+                    alt=""
+                  />
+                </div>
+                <p className="mt-2 text-sm text-[#F4EBDD]/85">
+                  Remi Olowude Street, Eti-Osa, Lekki 106104, Lagos, Nigeria.
+                </p>
+                {/* <p className="mx-auto mt-3 max-w-lg text-xs leading-relaxed text-[#F4EBDD]/70">
               Complimentary valet parking and dedicated security reception will
               be available at the main courtyard entrance from 11:30 AM.
             </p> */}
-            <a
-              href="https://maps.app.goo.gl/CtNw4UHswAsm87nt7"
-              target="_blank"
-              rel="noreferrer"
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#C6A36B]/65 px-6 py-2.5 text-xs font-medium uppercase tracking-[0.2em] text-[#F4EBDD] transition hover:bg-[#C6A36B]"
-            >
-              View on Maps →
-            </a>
-          </motion.div>
-        </section>
+                <a
+                  href="https://maps.app.goo.gl/CtNw4UHswAsm87nt7"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#C6A36B]/65 px-6 py-2.5 text-xs font-medium uppercase tracking-[0.2em] text-[#F4EBDD] transition hover:bg-[#C6A36B]"
+                >
+                  View on Maps →
+                </a>
+              </ScratchReveal>
+            </motion.div>
+          </section>
+        </div>
 
         {/* PERSONALIZED ACCESS CARD SECTION */}
         <section className="mx-auto max-w-3xl px-6 py-12">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65 }}
-            className="rounded-[2.5rem] bg-[#4A172D]/45 p-6 text-center shadow-[0_28px_70px_rgba(14,4,9,0.55)] backdrop-blur-sm sm:p-10"
-          >
+          <motion.div className="rounded-[2.5rem] bg-[#4A172D]/45 p-6 text-center shadow-[0_28px_70px_rgba(14,4,9,0.55)] backdrop-blur-sm sm:p-10">
             {/* <p className="font-serif text-xs uppercase tracking-[0.34em] text-[#C6A36B]">
               Your Entry Pass
             </p> */}
-            <h2 className="mt-2 font-serif text-3xl font-semibold text-[#F4EBDD] sm:text-4xl">
+            <motion.h2
+              initial={{ opacity: 0, x: 100 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ amount: 0.2 }}
+              transition={{ duration: 0.65 }}
+              className="mt-2 font-serif text-3xl font-semibold text-[#F4EBDD] sm:text-4xl"
+            >
               Personalized Access Card
-            </h2>
-            <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#F4EBDD]/80 sm:text-sm">
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0, y: 100 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ amount: 0.2 }}
+              transition={{ duration: 0.65 }}
+              className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#F4EBDD]/80 sm:text-sm mb-3"
+            >
               Present your QR code or unique access code at the venue entrance
               for seamless check-in.
-            </p>
-
-            <GuestAccessCardOverlay
-              guestName={guest.guest_name}
-              dayInvited={guest.day_invited}
-              day1Time={guest.day1_time}
-              accessCode={guest.access_code}
-              qrToken={guest.qr_token}
-            />
+            </motion.p>
+            <ScratchReveal
+              label="your personalized access card"
+              coverTitle="Made just for you"
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ amount: 0.2 }}
+                transition={{ duration: 0.85 }}
+                className="w-full flex justify-center items-center overflow-x-hidden "
+              >
+                <GuestAccessCardOverlay
+                  guestName={guest.guest_name}
+                  dayInvited={guest.day_invited}
+                  day1Time={guest.day1_time}
+                  accessCode={guest.access_code}
+                  qrToken={guest.qr_token}
+                />
+              </motion.div>
+            </ScratchReveal>
           </motion.div>
         </section>
 

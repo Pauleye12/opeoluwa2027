@@ -99,6 +99,17 @@ export function GuestAccessCardOverlay({
         canvas.width * 0.31,
       );
 
+      if (dayInvited === "Day 1") {
+        ctx.textAlign = "left";
+        ctx.font = "500 16px Georgia, serif";
+        ctx.fillText(
+          "(No Kids allowed)",
+          canvas.width * 0.61,
+          canvas.height * 0.92,
+          canvas.width * 0.34,
+        );
+      }
+
       // QR Code inside right square (x: 62.3%..88.5%, y: 56.7%..80.7%)
       const qrCanvas = qrCanvasHostRef.current?.querySelector("canvas");
       if (qrCanvas) {
@@ -219,6 +230,20 @@ export function GuestAccessCardOverlay({
             bgColor="transparent"
           />
         </div>
+
+        {dayInvited === "Day 1" && (
+          <div
+            className="absolute flex items-center whitespace-nowrap font-serif font-bold text-[clamp(12px,1.2vw,8px)] text-[#392F25]"
+            style={{
+              left: "60.5%",
+              width: "34%",
+              top: "90.9%",
+              height: "2.2%",
+            }}
+          >
+            (No Kids allowed)
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col">

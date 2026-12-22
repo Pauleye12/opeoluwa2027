@@ -1448,6 +1448,11 @@ export default function April1() {
                 >
                   Get directions <span aria-hidden="true">↗</span>
                 </a>
+
+                <p className="mt-5 text-[#665E50] text-center ">
+                  {" "}
+                  <strong> Adult Only Event, No Kids Please!!!</strong>{" "}
+                </p>
               </RevealCard>
             </motion.div>
           </div>
@@ -1524,7 +1529,7 @@ export default function April1() {
           GUEST INFORMATION
       ========================================== */}
       <motion.section
-        className="relative isolate overflow-hidden bg-[#F4ECDE] px-6 py-16 text-center"
+        className="relative isolate overflow-hidden bg-[#F4ECDE] px-6 pt-10 py-16 text-center"
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ amount: 0.12 }}
@@ -1550,14 +1555,27 @@ export default function April1() {
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ amount: 0.25 }}
           transition={{ duration: 0.75, ease: "easeOut" }}
-          className="mb-3 font-serif text-4xl text-gray-800 font-semibold md:text-5xl"
+          className="mb-5 font-serif text-4xl text-gray-800 font-semibold md:text-5xl"
         >
           Dress Code
         </motion.h2>
 
-        <motion.p className="max-w-2xl mx-auto text-[#665E50] leading-5">
-          The dress code for the day is pastel colors as displayed below.
-        </motion.p>
+        <motion.div className="max-w-2xl mt-2 mx-auto text-[#665E50] leading-5 flex flex-col gap-1 ">
+          <p>
+            {" "}
+            <strong>Ladies</strong> : Pastel colours & fascinators{" "}
+          </p>
+          <p>
+            {" "}
+            <strong>Gentlemen</strong> : Tailored suits in Pastel tones finished
+            with a tie.
+          </p>
+
+          <p className="mt-3">
+            {" "}
+            <strong>NOTE</strong> : NO WHITE OUTFIT{" "}
+          </p>
+        </motion.div>
 
         <div className="mt-6">
           <div>
