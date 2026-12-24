@@ -237,7 +237,7 @@ export function CheckInConsole({
                   type="text"
                   value={codeInput}
                   onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-                  placeholder="e.g. OPE-7K9M-2P4X"
+                  placeholder="e.g. 7K9M2"
                   autoComplete="off"
                   className="w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] py-3 pl-10 pr-4 font-mono text-sm tracking-wider text-[#181715] placeholder:font-sans placeholder:tracking-normal placeholder:text-[#9C958B] focus:border-[#B08D57] focus:bg-white focus:outline-none"
                 />

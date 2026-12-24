@@ -392,7 +392,7 @@ export default function April3() {
                 </div>
 
                 <h3 className="mt-1 font-serif text-2xl font-semibold text-[#F4EBDD]">
-                  12:00 PM Prompt
+                  11:00 AM Prompt
                 </h3>
                 <div className="mx-auto mt-5 flex w-full gap-3 items-center justify-center rounded-2xl  text-[#C6A36B]">
                   {/* <Icon className="h-5 w-5" />{" "} */}
@@ -486,8 +486,8 @@ export default function April3() {
               transition={{ duration: 0.65 }}
               className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#F4EBDD]/80 sm:text-sm mb-3"
             >
-              Present your QR code or unique access code at the venue entrance
-              for seamless check-in.
+              Download or Screenshot your access code to present your QR code or
+              unique access code at the venue entrance for seamless check-in.
             </motion.p>
             <ScratchReveal
               label="your personalized access card"
@@ -498,7 +498,7 @@ export default function April3() {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ amount: 0.2 }}
                 transition={{ duration: 0.85 }}
-                className="w-full flex justify-center items-center overflow-x-hidden "
+                className="w-full flex flex-col justify-center items-center overflow-x-hidden "
               >
                 <GuestAccessCardOverlay
                   guestName={guest.guest_name}
@@ -507,6 +507,10 @@ export default function April3() {
                   accessCode={guest.access_code}
                   qrToken={guest.qr_token}
                 />
+
+                <p className="mt-4 text-sm">
+                  Download or Screenshot your personalised access card
+                </p>
               </motion.div>
             </ScratchReveal>
           </motion.div>

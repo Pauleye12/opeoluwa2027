@@ -30,9 +30,9 @@ export function formatEventDateTime(
     return `1st April 2027, ${day1Formatted}`;
   }
   if (dayInvited === "Day 2") {
-    return "3rd April 2027, 12pm";
+    return "3rd April 2027, 11am";
   }
-  return `April 1st & 3rd 2027, ${day1Formatted} and 12pm`;
+  return `April 1st & 3rd 2027, ${day1Formatted} and 11am`;
 }
 
 export function GuestAccessCardOverlay({

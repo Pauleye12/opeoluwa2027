@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Ban,
@@ -668,7 +668,7 @@ export default function Admin() {
     [
       { id: "overview", label: "Overview", icon: LayoutDashboard },
       { id: "guests", label: "Guests", icon: Users },
-      { id: "cards", label: "Access Cards", icon: CreditCard },
+      // { id: "cards", label: "Access Cards", icon: CreditCard },
       { id: "checkin", label: "Check-In", icon: QrCode },
       { id: "ushers", label: "Ushers", icon: Shield },
       { id: "settings", label: "Settings", icon: SettingsIcon },
@@ -679,37 +679,24 @@ export default function Admin() {
       {/* Top Navigation */}
       <header className="no-print sticky top-0 z-30 border-b border-[#E5DEC9] bg-[#FAF8F5]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-8">
-          <div>
-            <p className="text-[10px]  tracking-[0.22em] text-[#8C6D46]">
-              #TheRoyalO" • Admin Center
-            </p>
-            <h1 className="font-serif text-2xl font-semibold tracking-tight text-[#181715]">
-              Guest &amp; Access Control
-            </h1>
+          <div className="w-full flex justify-between items-center ">
+            <div>
+              <p className="text-[10px]  tracking-[0.22em] text-[#8C6D46]">
+                #TheRoyalO" • Admin Center
+              </p>
+              <h1 className="font-serif text-2xl font-semibold tracking-tight text-[#181715]">
+                Guest &amp; Access Control
+              </h1>
+            </div>
+            <Link
+              to={"/"}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8CFC0] bg-white px-6 py-2 text-xs font-medium text-[#181715] hover:bg-[#F3EFE8]"
+            >
+              RSVP
+            </Link>
           </div>
 
           <div className="flex items-center w-full justify-between gap-3">
-            {/* <span className="hidden rounded-full border border-[#DFD5C5] bg-white px-3.5 py-1.5 text-xs font-medium text-[#6B5233] sm:inline-flex">
-              Active Event: {settings?.active_event_day ?? "Day 1"}
-            </span> */}
-            <button
-              type="button"
-              onClick={openCreateGuest}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#181715] px-4 py-2 text-xs font-medium text-[#FAF8F5] hover:bg-[#2C2A27]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Add Guest
-            </button>
-            {/* <button
-              type="button"
-              onClick={() => void loadAllData()}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D8CFC0] bg-white text-[#55514B] hover:bg-[#F3EFE8]"
-              title="Refresh data"
-            >
-              <RefreshCw
-                className={`h-4 w-4 ${dataLoading ? "animate-spin" : ""}`}
-              />
-            </button> */}
             <button
               type="button"
               onClick={handleSignOut}
@@ -717,6 +704,15 @@ export default function Admin() {
             >
               <LogOut className="h-3.5 w-3.5" />
               Sign Out
+            </button>
+
+            <button
+              type="button"
+              onClick={openCreateGuest}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#181715] px-4 py-2 text-xs font-medium text-[#FAF8F5] hover:bg-[#2C2A27]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add Guest
             </button>
           </div>
         </div>
@@ -731,9 +727,9 @@ export default function Admin() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition ${
+                className={`relative inline-flex shrink-0 items-center gap-2 px-4 py-2.5 text-xs font-medium transition ${
                   active
-                    ? "text-[#FAF8F5]"
+                    ? "text-[#181715]"
                     : "text-[#5C5750] hover:text-[#181715]"
                 }`}
               >
@@ -741,7 +737,7 @@ export default function Admin() {
                   <motion.span
                     layoutId="admin-active-tab"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#181715]"
+                    className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-[#181715]"
                   />
                 )}
                 <Icon className="relative z-10 h-3.5 w-3.5" />
@@ -1584,7 +1580,7 @@ export default function Admin() {
                     day_invited: nextDay,
                     day1_time:
                       nextDay === "Day 1"
-                        ? guestForm.day1_time || "12:00 PM"
+                        ? guestForm.day1_time || "11:00 AM"
                         : "",
                   });
                 }}

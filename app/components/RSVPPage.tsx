@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, X, XCircle } from "lucide-react";
+import { Check, CheckCircle2, X, XCircle } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "~/lib/supabase";
 import { GuestAccessCardOverlay } from "~/components/GuestAccessCardOverlay";
 import type { DayInvited, RsvpStatus } from "~/types/wedding";
@@ -21,6 +21,7 @@ interface VerifyRsvpResult {
   rsvp_status: RsvpStatus | null;
   access_code: string | null;
   qr_token: string | null;
+  kids?: number | null;
 }
 
 const SLIDESHOW_IMAGES = [
@@ -44,6 +45,10 @@ export function RSVPPage({
   const [notFoundModalOpen, setNotFoundModalOpen] = useState(false);
   const [declinedModalOpen, setDeclinedModalOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [kidsCount, setKidsCount] = useState("0");
+  const [savingKids, setSavingKids] = useState(false);
+  const [kidsSaved, setKidsSaved] = useState(false);
+  const [kidsError, setKidsError] = useState<string | null>(null);
 
   // Restore persisted RSVP confirmation from localStorage
   useEffect(() => {
@@ -59,6 +64,10 @@ export function RSVPPage({
         setMatchedGuest(parsed);
         setAccessCode(parsed.access_code ?? null);
         setQrToken(parsed.qr_token ?? null);
+        if (typeof parsed.kids === "number") {
+          setKidsCount(String(parsed.kids));
+          setKidsSaved(true);
+        }
         const parts = parsed.guest_name.trim().split(/\s+/);
         setFirstName(parts[0] ?? "");
         setLastName(parts.slice(1).join(" "));
@@ -91,6 +100,59 @@ export function RSVPPage({
   const scrollToRsvpForm = () => {
     const el = document.getElementById("rsvp-form-section");
     el?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleSaveKids = async () => {
+    if (!matchedGuest?.guest_name || savingKids) return;
+    const parsedKids = Math.max(0, parseInt(kidsCount || "0", 10) || 0);
+    setSavingKids(true);
+    setKidsError(null);
+    setKidsSaved(false);
+
+    try {
+      const { data, error } = await supabase.rpc("update_guest_kids_count", {
+        p_full_name: matchedGuest.guest_name,
+        p_kids: parsedKids,
+      });
+
+      if (error) {
+        setKidsError(error.message);
+        return;
+      }
+
+      const row = Array.isArray(data)
+        ? (data[0] as { updated: boolean; kids: number | null } | undefined)
+        : undefined;
+
+      if (!row?.updated) {
+        setKidsError("Could not update kids count.");
+        return;
+      }
+
+      const updatedGuest: VerifyRsvpResult = {
+        ...matchedGuest,
+        kids: row.kids ?? parsedKids,
+      };
+      setMatchedGuest(updatedGuest);
+      setKidsSaved(true);
+      try {
+        window.localStorage.setItem(
+          RSVP_STORAGE_KEY,
+          JSON.stringify({
+            ...updatedGuest,
+            persisted_at: new Date().toISOString(),
+          }),
+        );
+      } catch {
+        // ignore
+      }
+    } catch (err) {
+      setKidsError(
+        err instanceof Error ? err.message : "Failed to save kids count.",
+      );
+    } finally {
+      setSavingKids(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -371,69 +433,6 @@ export function RSVPPage({
             matchedGuest.rsvp_status === "confirmed" &&
             matchedGuest.guest_name &&
             matchedGuest.day_invited && (
-              //   <motion.div
-              //     initial={{ opacity: 0, y: 8 }}
-              //     animate={{ opacity: 1, y: 0 }}
-              //     exit={{ opacity: 0 }}
-              //     className="mt-5"
-              //   >
-              //     <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-muted-green/40 bg-muted-green/10 p-4 text-dark-brown">
-              //       <div className="flex items-center justify-between w-full gap-3">
-              //         <CheckCircle2 className=" h-5 w-5 shrink-0 text-muted-green" />
-              //         <div>
-              //           <p className="text-sm font-semibold text-muted-green">
-              //             Welcome, {matchedGuest.guest_name}!
-              //           </p>
-              //           <p className="mt-1 text-xs text-dark-brown/85">
-              //             {/* Your name is confirmed on our guest list. (
-              //             {matchedGuest.day_invited === "Both"
-              //               ? "April 1st & 3rd, 2027"
-              //               : matchedGuest.day_invited === "Day 1" &&
-              //                   matchedGuest.day1_time
-              //                 ? `April 1st • ${matchedGuest.day1_time}`
-              //                 : `April 3rd, 2027`}
-              //             ). */}
-              //           </p>
-              //         </div>
-              //         <button
-              //           type="button"
-              //           onClick={() => {
-              //             setMatchedGuest(null);
-              //             setAccessCode(null);
-              //             setQrToken(null);
-              //             setFirstName("");
-              //             setLastName("");
-              //             try {
-              //               window.localStorage.removeItem(RSVP_STORAGE_KEY);
-              //             } catch {
-              //               // ignore
-              //             }
-              //           }}
-              //           className="shrink-0 text-[11px] font-medium text-muted-green underline hover:text-emerald"
-              //         >
-              //           Clear
-              //         </button>
-              //       </div>
-              //       <p className="text-xs flex gap-3 flex-col text-dark-brown/85">
-              //         Please proceed to the main website for more details and
-              //         download your personalized access card{" "}
-              //         <Link
-              //           to="/april1"
-              //           className=" text-xs text-dark-brown/85 underline animate-bounce "
-              //         >
-              //           Here →
-              //         </Link>
-              //       </p>
-              //     </div>
-
-              //     {/* <GuestAccessCardOverlay
-              //       guestName={matchedGuest.guest_name}
-              //       dayInvited={matchedGuest.day_invited}
-              //       day1Time={matchedGuest.day1_time}
-              //       accessCode={accessCode ?? matchedGuest.access_code}
-              //       qrToken={qrToken ?? matchedGuest.qr_token}
-              //     /> */}
-              // </motion.div>
               <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                 <motion.div
                   initial={{ opacity: 0 }}
@@ -459,16 +458,7 @@ export function RSVPPage({
                           Welcome, {matchedGuest.guest_name}!
                         </p>
 
-                        <p className="mt-1 text-xs text-dark-brown/85">
-                          {/* Your name is confirmed on our guest list. (
-                          {matchedGuest.day_invited === "Both"
-                            ? "April 1st & 3rd, 2027"
-                            : matchedGuest.day_invited === "Day 1" &&
-                                matchedGuest.day1_time
-                              ? `April 1st • ${matchedGuest.day1_time}`
-                              : `April 3rd, 2027`}
-                          ). */}
-                        </p>
+                        <p className="mt-1 text-xs text-dark-brown/85"></p>
                       </div>
                       <div></div>
                     </div>
@@ -480,6 +470,9 @@ export function RSVPPage({
                         setQrToken(null);
                         setFirstName("");
                         setLastName("");
+                        setKidsCount("0");
+                        setKidsSaved(false);
+                        setKidsError(null);
                         try {
                           window.localStorage.removeItem(RSVP_STORAGE_KEY);
                           scrollToRsvpForm();
@@ -491,6 +484,53 @@ export function RSVPPage({
                     >
                       Not you? Change
                     </button>
+                    {(matchedGuest.day_invited === "Day 2" ||
+                      matchedGuest.day_invited === "Both") && (
+                      <div className="mt-4 w-full   text-left">
+                        <label
+                          htmlFor="rsvp-kids-count"
+                          className="block text-xs font-semibold text-dark-brown"
+                        >
+                          Are you coming with Kids? How many?
+                        </label>
+                        <div className="mt-2 flex items-center gap-2">
+                          <input
+                            id="rsvp-kids-count"
+                            type="number"
+                            min={0}
+                            max={20}
+                            value={kidsCount}
+                            onChange={(e) => {
+                              setKidsCount(e.target.value);
+                              setKidsSaved(false);
+                              setKidsError(null);
+                            }}
+                            className="w-full rounded-xl border border-antique-gold/70 bg-white px-3 py-2 text-sm text-dark-brown focus:border-emerald focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            disabled={savingKids}
+                            onClick={() => void handleSaveKids()}
+                            aria-label="Save number of kids"
+                            title="Save number of kids"
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald text-ivory transition hover:bg-muted-green disabled:opacity-50"
+                          >
+                            <Check className="h-4 w-4" />
+                          </button>
+                        </div>
+                        {kidsSaved && (
+                          <p className="mt-1.5 text-[11px] font-medium text-muted-green">
+                            Saved ({kidsCount || 0})
+                          </p>
+                        )}
+                        {kidsError && (
+                          <p className="mt-1.5 text-[11px] text-red-600">
+                            {kidsError}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
                     <div className="mt-5 flex w-full flex-col items-center gap-2.5 text-center text-sm text-dark-brown/85">
                       <p>
                         Please proceed to the main website for more details and

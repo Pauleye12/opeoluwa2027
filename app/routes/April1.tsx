@@ -522,8 +522,8 @@ function AccessCardReveal({ guest }: { guest: RSVPGuest }) {
           Your personal access card
         </motion.h2>
         <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[#665E50]">
-          Scratch away the gold to reveal your invitation and download your
-          card.
+          Scratch away the gold to reveal your invitation and screenshot or
+          download your card.
         </p>
 
         <div className="relative mx-auto mt-9 max-w-lg">
@@ -644,7 +644,7 @@ function AccessCardReveal({ guest }: { guest: RSVPGuest }) {
           </AnimatePresence>
         </div>
         <p className="mt-5 text-xs text-[#86693D]" aria-live="polite">
-          {revealed ? "Your invitation is ready to download." : ""}
+          {revealed ? "Screenshot or download your access card." : ""}
         </p>
       </motion.div>
     </section>
@@ -1561,20 +1561,16 @@ export default function April1() {
         </motion.h2>
 
         <motion.div className="max-w-2xl mt-2 mx-auto text-[#665E50] leading-5 flex flex-col gap-1 ">
-          <p>
+          <strong> Ladies: Pastel colours & fascinators </strong>
+          <strong>
             {" "}
-            <strong>Ladies</strong> : Pastel colours & fascinators{" "}
-          </p>
-          <p>
-            {" "}
-            <strong>Gentlemen</strong> : Tailored suits in Pastel tones finished
-            with a tie.
-          </p>
+            Gentlemen: Tailored suits in Pastel tones finished with a tie.
+          </strong>
 
-          <p className="mt-3">
+          <strong className="mt-3">
             {" "}
-            <strong>NOTE</strong> : NO WHITE OUTFIT{" "}
-          </p>
+            NOTE : Please do not wear white or any traditional Attire{" "}
+          </strong>
         </motion.div>
 
         <div className="mt-6">
