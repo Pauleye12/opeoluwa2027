@@ -465,8 +465,8 @@ export default function April3() {
         </div>
 
         {/* PERSONALIZED ACCESS CARD SECTION */}
-        <section className="mx-auto max-w-3xl px-6 py-12">
-          <motion.div className="rounded-[2.5rem] bg-[#4A172D]/45 p-6 text-center shadow-[0_28px_70px_rgba(14,4,9,0.55)] backdrop-blur-sm sm:p-10">
+        <section className="mx-auto max-w-3xl px-6 py-12 overflow-x-hidden ">
+          <motion.div className="rounded-[2.5rem] bg-[#4A172D]/45 p-6 text-center shadow-[0_28px_70px_rgba(14,4,9,0.55)] backdrop-blur-sm sm:p-10 overflow-x-hidden">
             {/* <p className="font-serif text-xs uppercase tracking-[0.34em] text-[#C6A36B]">
               Your Entry Pass
             </p> */}
