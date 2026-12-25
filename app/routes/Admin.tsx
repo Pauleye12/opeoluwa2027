@@ -75,7 +75,7 @@ const emptyGuestForm: GuestFormState = {
   first_name: "",
   last_name: "",
   day_invited: "Both",
-  day1_time: "",
+  day1_time: "11:00 AM",
   rsvp_status: "pending",
   table_assignment: "",
   party_size: 1,
@@ -335,7 +335,11 @@ export default function Admin() {
       first_name,
       last_name,
       day_invited: g.day_invited,
-      day1_time: g.day1_time ?? (g.day_invited === "Day 1" ? "11:00 am" : ""),
+      day1_time:
+        g.day1_time ??
+        (g.day_invited === "Day 1" || g.day_invited === "Both"
+          ? "11:00 AM"
+          : ""),
       rsvp_status: g.rsvp_status,
       table_assignment: g.table_assignment ?? "",
       party_size: g.party_size ?? 1,
@@ -366,7 +370,8 @@ export default function Admin() {
             full_name: combinedFullName,
             day_invited: guestForm.day_invited,
             day1_time:
-              guestForm.day_invited === "Day 1"
+              guestForm.day_invited === "Day 1" ||
+              guestForm.day_invited === "Both"
                 ? guestForm.day1_time.trim() || null
                 : null,
             rsvp_status: guestForm.rsvp_status,
@@ -385,7 +390,8 @@ export default function Admin() {
           p_full_name: combinedFullName,
           p_day_invited: guestForm.day_invited,
           p_day1_time:
-            guestForm.day_invited === "Day 1"
+            guestForm.day_invited === "Day 1" ||
+            guestForm.day_invited === "Both"
               ? guestForm.day1_time.trim() || null
               : null,
           p_rsvp_status: guestForm.rsvp_status,
@@ -1033,7 +1039,8 @@ export default function Admin() {
                                   <span className="py-0.5 text-[11px] font-medium text-[#6B5233]">
                                     {guest.day_invited}
                                   </span>
-                                  {guest.day_invited === "Day 1" &&
+                                  {(guest.day_invited === "Day 1" ||
+                                    guest.day_invited === "Both") &&
                                     guest.day1_time && (
                                       <p className="text-[10px] text-[#8C6D46]">
                                         {guest.day1_time}
@@ -1575,13 +1582,14 @@ export default function Admin() {
                 value={guestForm.day_invited}
                 onChange={(e) => {
                   const nextDay = e.target.value as DayInvited;
+                  const includesDay1 =
+                    nextDay === "Day 1" || nextDay === "Both";
                   setGuestForm({
                     ...guestForm,
                     day_invited: nextDay,
-                    day1_time:
-                      nextDay === "Day 1"
-                        ? guestForm.day1_time || "11:00 AM"
-                        : "",
+                    day1_time: includesDay1
+                      ? guestForm.day1_time || "11:00 AM"
+                      : "",
                   });
                 }}
                 className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
@@ -1591,14 +1599,15 @@ export default function Admin() {
                 <option value="Both">Both</option>
               </select>
             </div>
-            {guestForm.day_invited === "Day 1" && (
+            {(guestForm.day_invited === "Day 1" ||
+              guestForm.day_invited === "Both") && (
               <div>
                 <label className="block text-xs font-medium text-[#55514B]">
                   Day 1 Time (11 AM / 1 PM) *
                 </label>
                 <select
                   required
-                  value={guestForm.day1_time || "12:00 PM"}
+                  value={guestForm.day1_time || "11:00 AM"}
                   onChange={(e) =>
                     setGuestForm({
                       ...guestForm,
@@ -1633,90 +1642,6 @@ export default function Admin() {
               />
             </div>
           </div>
-
-          {/*
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-medium text-[#55514B]">
-                RSVP Status
-              </label>
-              <select
-                value={guestForm.rsvp_status}
-                onChange={(e) =>
-                  setGuestForm({
-                    ...guestForm,
-                    rsvp_status: e.target.value as RsvpStatus,
-                  })
-                }
-                className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
-              >
-                <option value="pending">Pending</option>
-                <option value="confirmed">Confirmed</option>
-                <option value="declined">Declined</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-medium text-[#55514B]">
-                Table Assignment
-              </label>
-              <input
-                type="text"
-                value={guestForm.table_assignment}
-                onChange={(e) =>
-                  setGuestForm({ ...guestForm, table_assignment: e.target.value })
-                }
-                placeholder="e.g. VIP 2"
-                className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[#55514B]">
-                Party Size
-              </label>
-              <input
-                type="number"
-                min={1}
-                value={guestForm.party_size}
-                onChange={(e) =>
-                  setGuestForm({
-                    ...guestForm,
-                    party_size: Math.max(1, parseInt(e.target.value || "1", 10)),
-                  })
-                }
-                className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-medium text-[#55514B]">
-                Email (Admin Only)
-              </label>
-              <input
-                type="email"
-                value={guestForm.email}
-                onChange={(e) => setGuestForm({ ...guestForm, email: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[#55514B]">
-                Phone (Admin Only)
-              </label>
-              <input
-                type="tel"
-                value={guestForm.phone}
-                onChange={(e) => setGuestForm({ ...guestForm, phone: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-[#D8CFC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:border-[#B08D57] focus:bg-white focus:outline-none"
-              />
-            </div>
-          </div>
-          */}
 
           <div className="flex justify-end gap-2 pt-2">
             <button

@@ -518,16 +518,23 @@ export function RSVPPage({
                             <Check className="h-4 w-4" />
                           </button>
                         </div>
-                        {kidsSaved && (
-                          <p className="mt-1.5 text-[11px] font-medium text-muted-green">
-                            Saved ({kidsCount || 0})
-                          </p>
-                        )}
-                        {kidsError && (
-                          <p className="mt-1.5 text-[11px] text-red-600">
-                            {kidsError}
-                          </p>
-                        )}
+                        <div className="flex items-center gap-2 ">
+                          {matchedGuest.day_invited === "Both" && (
+                            <p className="mt-1.5 text-[11px] font-medium text-muted-green">
+                              Kids are only for Day 2!!!
+                            </p>
+                          )}
+                          {kidsSaved && (
+                            <p className="mt-1.5 text-[11px] font-medium text-muted-green">
+                              Saved ({kidsCount || 0})
+                            </p>
+                          )}
+                          {kidsError && (
+                            <p className="mt-1.5 text-[11px] text-red-600">
+                              {kidsError}
+                            </p>
+                          )}
+                        </div>
                       </div>
                     )}
 
