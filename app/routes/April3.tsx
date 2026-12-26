@@ -413,7 +413,10 @@ export default function April3() {
           </section>
 
           {/* VENUE SECTION */}
-          <section id="venue" className=" z-20 mx-auto max-w-4xl px-6 pb-10">
+          <section
+            id="venue"
+            className=" z-20 mx-auto max-w-4xl px-6 pb-10 sticky top-4 "
+          >
             <motion.div
               initial={{ opacity: 0, y: 22 }}
               whileInView={{ opacity: 1, y: 0 }}
