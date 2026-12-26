@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { Sparkles } from "lucide-react";
 
 interface ScratchRevealProps {
@@ -33,7 +39,12 @@ export function ScratchReveal({
       canvas.width = Math.round(bounds.width * ratio);
       canvas.height = Math.round(bounds.height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const burgundy = context.createLinearGradient(0, 0, bounds.width, bounds.height);
+      const burgundy = context.createLinearGradient(
+        0,
+        0,
+        bounds.width,
+        bounds.height,
+      );
       burgundy.addColorStop(0, "#68283F");
       burgundy.addColorStop(0.48, "#4A172D");
       burgundy.addColorStop(1, "#2F0D1D");
@@ -63,11 +74,19 @@ export function ScratchReveal({
     if (!context) return;
     context.globalCompositeOperation = "destination-out";
     context.beginPath();
-    context.arc(event.clientX - bounds.left, event.clientY - bounds.top, 30, 0, Math.PI * 2);
+    context.arc(
+      event.clientX - bounds.left,
+      event.clientY - bounds.top,
+      30,
+      0,
+      Math.PI * 2,
+    );
     context.fill();
     context.globalCompositeOperation = "source-over";
     // A little more scratching than a quick swipe, while keeping the reveal brisk.
-    setProgress(Math.min(1, scratchDistance.current / Math.max(bounds.width * 1.2, 1)));
+    setProgress(
+      Math.min(1, scratchDistance.current / Math.max(bounds.width * 1.2, 1)),
+    );
   };
 
   return (
@@ -85,8 +104,12 @@ export function ScratchReveal({
         if (revealed) return;
         scratch(event);
       }}
-      onPointerUp={() => { lastPoint.current = null; }}
-      onPointerCancel={() => { lastPoint.current = null; }}
+      onPointerUp={() => {
+        lastPoint.current = null;
+      }}
+      onPointerCancel={() => {
+        lastPoint.current = null;
+      }}
       onDragStart={(event) => event.preventDefault()}
       onClick={() => {
         // Ignore the synthetic click generated at the end of a scratch gesture.
@@ -101,10 +124,16 @@ export function ScratchReveal({
       }}
       role={revealed ? undefined : "button"}
       tabIndex={revealed ? undefined : 0}
-      aria-label={revealed ? `${label} revealed` : `Scratch to reveal ${label}`}
+      aria-label={
+        revealed
+          ? `${label} revealed`
+          : `Scratch side to side to reveal ${label}`
+      }
       style={{ touchAction: revealed ? "auto" : "pan-y" }}
     >
-      <div className={`relative z-0 select-none ${revealed ? "pointer-events-auto" : "pointer-events-none"}`}>
+      <div
+        className={`relative z-0 select-none ${revealed ? "pointer-events-auto" : "pointer-events-none"}`}
+      >
         {children}
       </div>
       <canvas
@@ -119,13 +148,18 @@ export function ScratchReveal({
         <span className="absolute inset-3 rounded-[inherit] border border-[#D6A8B8]/35" />
         <span className="relative flex flex-col items-center gap-3">
           <Sparkles className="h-7 w-7 text-[#E7C8D1]" />
-          <span className="font-serif text-2xl italic sm:text-3xl">{coverTitle}</span>
+          <span className="font-serif text-2xl italic sm:text-3xl">
+            {coverTitle}
+          </span>
           <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/80">
-            Scratch to reveal {label}
+            Scratch side to side to reveal {label}
           </span>
           {progress > 0 && (
             <span className="mt-1 h-1 w-28 overflow-hidden rounded-full bg-white/25">
-              <span className="block h-full rounded-full bg-[#F7F3E9] transition-[width]" style={{ width: `${progress * 100}%` }} />
+              <span
+                className="block h-full rounded-full bg-[#F7F3E9] transition-[width]"
+                style={{ width: `${progress * 100}%` }}
+              />
             </span>
           )}
         </span>
