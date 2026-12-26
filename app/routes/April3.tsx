@@ -413,10 +413,7 @@ export default function April3() {
           </section>
 
           {/* VENUE SECTION */}
-          <section
-            id="venue"
-            className="sticky top-4 z-20 mx-auto max-w-4xl px-6 pb-10"
-          >
+          <section id="venue" className=" z-20 mx-auto max-w-4xl px-6 pb-10">
             <motion.div
               initial={{ opacity: 0, y: 22 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -465,8 +462,8 @@ export default function April3() {
         </div>
 
         {/* PERSONALIZED ACCESS CARD SECTION */}
-        <section className="mx-auto max-w-3xl px-6 py-12 overflow-x-hidden ">
-          <motion.div className="rounded-[2.5rem] bg-[#4A172D]/45 p-6 text-center shadow-[0_28px_70px_rgba(14,4,9,0.55)] backdrop-blur-sm sm:p-10 overflow-x-hidden">
+        <section className="mx-auto max-w-3xl px-6 py-12 overflow-x-clip ">
+          <motion.div className="rounded-[2.5rem] bg-[#4A172D]/45 p-6 text-center shadow-[0_28px_70px_rgba(14,4,9,0.55)] backdrop-blur-sm sm:p-10 overflow-x-clip">
             {/* <p className="font-serif text-xs uppercase tracking-[0.34em] text-[#C6A36B]">
               Your Entry Pass
             </p> */}
