@@ -75,13 +75,14 @@ export function ScratchReveal({
       className={`relative isolate overflow-hidden ${className}`}
       onPointerDown={(event) => {
         if (revealed) return;
-        event.preventDefault();
         lastPoint.current = { x: event.clientX, y: event.clientY };
         didScratch.current = false;
-        event.currentTarget.setPointerCapture(event.pointerId);
+        if (event.pointerType === "mouse") {
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }
       }}
       onPointerMove={(event) => {
-        if (!revealed) event.preventDefault();
+        if (revealed) return;
         scratch(event);
       }}
       onPointerUp={() => { lastPoint.current = null; }}
@@ -92,15 +93,16 @@ export function ScratchReveal({
         if (didScratch.current) didScratch.current = false;
       }}
       onKeyDown={(event) => {
+        if (revealed) return;
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           setProgress(1);
         }
       }}
-      role="button"
-      tabIndex={0}
+      role={revealed ? undefined : "button"}
+      tabIndex={revealed ? undefined : 0}
       aria-label={revealed ? `${label} revealed` : `Scratch to reveal ${label}`}
-      style={{ touchAction: "none" }}
+      style={{ touchAction: revealed ? "auto" : "pan-y" }}
     >
       <div className={`relative z-0 select-none ${revealed ? "pointer-events-auto" : "pointer-events-none"}`}>
         {children}
